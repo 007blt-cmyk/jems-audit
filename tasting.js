@@ -47,14 +47,15 @@
   }
 
   // ---------- library (cloud, with a phone copy for no-signal) ----------
-  var LIB = null;
+  var LIB = null, libAt = 0;
   function libKey() { return I.key('dishlib'); }
+  // with signal: refresh if the copy is older than a minute, so library edits show up without reopening the app
   function loadLib(force) {
-    if (LIB && !force) return Promise.resolve(LIB);
+    if (LIB && !force && (!navigator.onLine || Date.now() - libAt < 60000)) return Promise.resolve(LIB);
     if (!navigator.onLine) { LIB = I.lsGet(libKey(), []); return Promise.resolve(LIB); }
     return sb.from('dishes').select('*').order('sort').order('name').then(function (r) {
       if (r.error) { LIB = LIB || I.lsGet(libKey(), []); return LIB; }
-      LIB = r.data || []; I.lsSet(libKey(), LIB); return LIB;
+      LIB = r.data || []; libAt = Date.now(); I.lsSet(libKey(), LIB); return LIB;
     }, function () { LIB = I.lsGet(libKey(), []); return LIB; });
   }
   function inBranch(d, bid) { return !d.branch_ids || !d.branch_ids.length || d.branch_ids.indexOf(bid) >= 0; }
@@ -92,7 +93,7 @@
     var firstOpen = ds.find(function (x) { var c = compute(row).dishes[x.id]; return !c || c.answered < c.total; });
     TF.open = row.data.last_dish && ds.some(function (x) { return x.id === row.data.last_dish; }) ? row.data.last_dish : firstOpen ? firstOpen.id : null;
     document.body.classList.add('in-tasting');
-    loadLib().then(function () { if (TF && TF.row === row) renderForm(); });
+    loadLib(true).then(function () { if (TF && TF.row === row) renderForm(); });
     renderForm();
   }
   function saveState() { return I.pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר'; }
