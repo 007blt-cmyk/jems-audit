@@ -72,7 +72,7 @@
   var syncing = false, syncAgain = false, saveT = null;
   function pendingCount() {
     var m = local(), n = 0;
-    Object.keys(m).forEach(function (k) { if (m[k].dirty) n++; });
+    Object.keys(m).forEach(function (k) { if (m[k].dirty && !m[k].edit) n++; });
     return n + defq().length + photoq().length;
   }
   function syncBadge() {
@@ -98,15 +98,19 @@
     });
   }
   function syncAudits() {
-    var m = local(), ids = Object.keys(m).filter(function (k) { return m[k].dirty; });
+    var m = local(), ids = Object.keys(m).filter(function (k) { return m[k].dirty && !m[k].edit; }); // an edit in progress stays on the phone until "save"
     return ids.reduce(function (p, id) {
       return p.then(function () {
-        var e = local()[id]; if (!e || !e.dirty) return;
+        var e = local()[id]; if (!e || !e.dirty || e.edit) return;
         var rev = e.rev;
         return sb.from('audits').upsert(e.row, { onConflict: 'id' }).then(function (r) {
           var cur = local();
           if (r.error) {
-            if (permanent(r.error) && cur[id]) { cur[id].error = r.error.message; cur[id].dirty = false; setLocal(cur); toast('ביקורת אחת לא נשמרה בענן: אין הרשאה לסניף הזה.'); return; }
+            if (permanent(r.error) && cur[id]) {
+              // an edit of a saved audit after the 24-hour window: the cloud copy stays, the phone copy goes
+              if (cur[id].row.status !== 'draft' && (cur[id].row.data.edits || []).length) { delete cur[id]; setLocal(cur); toast('חלון העריכה נסגר, ולכן השינויים לא נשמרו. אחרי 24 שעות: רק מנהל-על.'); return; }
+              cur[id].error = r.error.message; cur[id].dirty = false; setLocal(cur); toast('ביקורת אחת לא נשמרה בענן: אין הרשאה לסניף הזה.'); return;
+            }
             throw r.error;
           }
           if (cur[id] && cur[id].rev === rev) {
@@ -231,6 +235,20 @@
     ['id', 'branch_id', 'created_by', 'type', 'status', 'coverage', 'not_representative', 'partial_reason', 'data', 'dept_snap', 'result', 'started_at', 'finished_at'].forEach(function (k) { if (row[k] !== undefined) o[k] = row[k]; });
     return o;
   }
+  // stage 5b: one place for "the audit is finished". Keeps the first finish time, closes an edit, opens the export sheet.
+  var justFinished = null;
+  function finishing(row) {
+    row.finished_at = row.finished_at || new Date().toISOString();
+    var m = local(), e = m[row.id];
+    if (e && e.edit) {
+      var ed = row.data.edits || (row.data.edits = []);
+      ed.push({ at: new Date().toISOString(), by: J.displayName(), uid: uid() });
+      delete e.edit; setLocal(m);
+    }
+    justFinished = row.id;
+  }
+  function takeFinished(id) { var y = justFinished === id; if (y) justFinished = null; return y; }
+  function editing(id) { var e = local()[id]; return !!(e && e.edit); }
   function save(row) {
     if (isT(row)) { T().save(row); return; }
     if (isM(row)) { M().save(row); return; }
@@ -357,17 +375,20 @@
     m.innerHTML = '<div class="loading"><span class="spin"></span></div>';
     getAudit(id).then(function (row) {
       if (!row) { m.innerHTML = J.emptyBox('🔍', 'הביקורת לא נמצאה', 'אולי נמחקה, או שאין חיבור לרשת.', 'חזרה לבית', 'backHome'); $('backHome').onclick = function () { J.go('home'); }; return; }
-      if (row.status !== 'draft') { J.go('report', id); return; }
-      if (row.created_by !== uid()) { J.go('report', id); return; }
+      var ed = editing(id);
+      if (row.status !== 'draft' && !ed) { J.go('report', id); return; }
+      if (row.created_by !== uid() && !ed) { J.go('report', id); return; }
       var e = local()[id]; if (!e) { var mm = local(); mm[id] = { row: row, rev: 0, dirty: false }; setLocal(mm); }
       if (isT(row)) { F = null; T().form(m, row); return; }
       if (isM(row)) { F = null; M().form(m, row); return; }
+      ['items', 'depts', 'defect_check'].forEach(function (k) { if (!row.data[k]) row.data[k] = {}; });
       var startAt = (row.data.open_defects || []).length && !row.data.defects_seen ? -1 : (row.data.last_dept || 0);
       F = { row: row, dept: startAt };
       renderForm();
     });
   }
   function depts() { return F.row.dept_snap.depts; }
+  function editTag(row) { return editing(row.id) ? '<span class="edtag">✏️ עריכה</span> ' : ''; }
   function inFocus(id) { var f = F && F.row.data.focus; return !!(f && f.ids && f.ids.indexOf(id) >= 0); }
   function focusLeft(d) { return d.items.some(function (it) { return inFocus(it.id) && !itemResult(it, F.row.data.items[it.id]); }); }
   function rec(itemId) { var it = F.row.data.items; return it[itemId] || (it[itemId] = {}); }
@@ -387,7 +408,7 @@
     m.innerHTML =
       '<div class="fhead">' +
       '<button class="icon-btn" id="fBack" aria-label="חזרה לבית">→</button>' +
-      '<div class="ft"><b>' + esc(J.TYPE_NAMES[row.type]) + ' · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + (pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר') + '</span> · ' + res.answered + '/' + res.total + '</small></div>' +
+      '<div class="ft"><b>' + editTag(row) + esc(J.TYPE_NAMES[row.type]) + ' · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + (pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר') + '</span> · ' + res.answered + '/' + res.total + '</small></div>' +
       '<button class="btn btn-sm" id="fFinish">סיום</button></div>' +
       '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="dstrip" id="dstrip">' + strip + '</div>' +
@@ -713,7 +734,7 @@
     row.status = status;
     row.partial_reason = reason;
     row.not_representative = res.not_representative;
-    row.finished_at = new Date().toISOString();
+    finishing(row);
     // dept_snap was taken when the audit started: names, weights and items as they were. It never changes after.
     save(row);
     J.closeSheet(); F = null;
@@ -847,7 +868,7 @@
       (a.not_representative ? '<span class="pill">לא מייצגת · לא נכנסת לממוצעים</span>' : '') + '</div>' +
       '<div class="kv card"><div>מבקר: <b>' + esc(d.auditor || '') + '</b></div>' + (d.manager ? '<div>מנהל משמרת: <b>' + esc(d.manager) + '</b></div>' : '') +
       (d.highlight ? '<div>💪 <b>' + esc(d.highlight) + '</b></div>' : '') + (d.summary ? '<div>📝 <b>' + esc(d.summary) + '</b></div>' : '') + '</div>' +
-      '<div class="stack"><button class="btn btn-primary" id="waCopy">💬 העתק סיכום לוואטסאפ</button><a class="btn btn-line" id="waOpen" target="_blank" rel="noopener">פתח בוואטסאפ</a></div>' +
+      '<div id="xBar"></div>' +
       '<h3 class="sec">מחלקות</h3><div class="list">' + snap.depts.map(function (dp) {
         var x = (res.depts || {})[dp.id] || {};
         var right = x.partial ? '<span class="pill">חלקית</span>' : '<span class="score-chip t-' + tone(x.score) + '">' + fmt1(x.score) + (x.critFail ? ' ⚠️' : '') + '</span>';
@@ -866,11 +887,9 @@
           ids.map(function (id) { var it = dp.items.find(function (i) { return i.id === id; }); return '<li>' + esc(it ? it.label : id) + (it && it.critical ? ' <span class="crit">קריטי</span>' : '') + '</li>'; }).join('') + '</ul></details>';
       }).join('') + '</div>' : '') +
       (photos.length ? '<h3 class="sec">תמונות (' + photos.length + ')</h3><div class="pgrid">' + photos.map(function (x) { return '<figure><img class="thumb" data-path="' + esc(x.p) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' : '') +
-      '<p class="muted small center">צפייה בלבד. עריכה ומחיקה של ביקורת שמורה יגיעו בשלב 5.</p>';
+      '<div id="xFoot"></div>';
     $('rBack').onclick = function () { J.go('home'); };
-    var text = waText(a);
-    $('waOpen').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-    $('waCopy').onclick = function () { copy(text); };
+    if (window.JEMS_EXPORT) window.JEMS_EXPORT.mount(m, a);
     loadThumbs(m);
     m.querySelectorAll('.thumb').forEach(function (t) { t.onclick = function () { F = null; viewPhoto(t.dataset.path, false); }; });
   }
@@ -1017,7 +1036,8 @@
     // shared with tasting.js
     _i: { store: store, cloudRow: cloudRow, local: local, setLocal: setLocal, uuid: uuid, compress: compress, idbPut: idbPut, idbDel: idbDel, photoq: photoq, setPhotoq: setPhotoq,
       loadThumbs: loadThumbs, photoUrl: photoUrl, copy: copy, pendingCount: pendingCount, syncBadge: syncBadge, branch: branch, lsGet: lsGet, lsSet: lsSet, key: key,
-      dmy: dmy, hm: hm, dm: dm, fmt1: fmt1, r1: r1, getAudit: getAudit, minCov: minCov, REASONS: REASONS, uid: uid, clone: clone, sync: sync },
+      dmy: dmy, hm: hm, dm: dm, fmt1: fmt1, r1: r1, getAudit: getAudit, minCov: minCov, REASONS: REASONS, uid: uid, clone: clone, sync: sync,
+      finishing: finishing, takeFinished: takeFinished, editing: editing, editTag: editTag, idbGet: idbGet, today: today, colors: colors, tone: tone, compute: compute, itemResult: itemResult },
     // exposed for tests
     _compute: compute, _buildSnap: buildSnap, _waText: waText
   };

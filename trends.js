@@ -79,7 +79,7 @@
       '<label class="switch"><input type="checkbox" id="hPart"' + (H.partial ? ' checked' : '') + '><span>כולל ביקורות חלקיות</span></label>' +
       (n ? '<button class="btn btn-ghost" id="hClear">נקה סינון</button>' : '') +
       '</div>' +
-      '<div class="hcount muted small" id="hCount"></div>' +
+      '<div class="hcount"><span class="muted small" id="hCount"></span><button class="btn btn-sm" id="hCsv">⬇️ לאקסל</button></div>' +
       '<div id="hist" class="list"></div>' +
       '<div id="hMore"></div>';
     $('hFbtn').onclick = function () { H.open = !H.open; viewHistory(m); };
@@ -91,6 +91,7 @@
     $('hTo').onchange = function () { H.to = this.value; reload(); refreshCount(); };
     $('hPart').onchange = function () { H.partial = this.checked; reload(); refreshCount(); };
     var cl = $('hClear'); if (cl) cl.onclick = function () { H.branch = H.type = H.from = H.to = H.auditor = ''; H.partial = true; viewHistory(m); reload(); };
+    $('hCsv').onclick = exportCsv;
     drawAuditors();
     if (H.rows.length && H.key === qKey()) drawRows(); else reload();
   }
@@ -118,8 +119,9 @@
   }
   function qKey() { return JSON.stringify([H.branch, H.type, H.from, H.to, H.auditor, H.q, H.partial]); }
   function cleanTerm(s) { return s.replace(/[,()*%\\:"'.]/g, ' ').replace(/\s+/g, ' ').trim(); }
-  function buildQuery(off) {
-    var q = sb.from('audits').select('id,type,branch_id,started_at,status,coverage,not_representative,result,auditor:data->>auditor,manager:data->>manager,guest:data->>guest_name', { count: off ? undefined : 'exact' });
+  var LIST_COLS = 'id,type,branch_id,started_at,status,coverage,not_representative,result,auditor:data->>auditor,manager:data->>manager,guest:data->>guest_name';
+  function buildQuery(off, cols, size) {
+    var q = sb.from('audits').select(cols || LIST_COLS, { count: off || cols ? undefined : 'exact' });
     q = H.partial ? q.neq('status', 'draft') : q.eq('status', 'done');
     if (H.branch) q = q.eq('branch_id', H.branch);
     if (H.type) q = q.eq('type', H.type);
@@ -134,7 +136,69 @@
       Object.keys(J.TYPE_NAMES).forEach(function (k) { if (J.TYPE_NAMES[k].indexOf(t) >= 0) ors.push('type.eq.' + k); });
       q = q.or(ors.join(','));
     }
-    return q.order('started_at', { ascending: false }).range(off, off + PAGE - 1);
+    return q.order('started_at', { ascending: false }).range(off, off + (size || PAGE) - 1);
+  }
+
+  // ---------- stage 5b: every audit that matches the filter, as a CSV file that opens in Excel ----------
+  var CSV_COLS = 'id,type,branch_id,started_at,finished_at,status,coverage,not_representative,partial_reason,result,dept_snap,data';
+  function csvCell(v) {
+    if (v == null) return '';
+    var t = String(v);
+    if (/^[=+\-@]/.test(t) && isNaN(Number(t))) t = "'" + t; // never let a text cell run as a formula
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  function csvRows(rows) {
+    var STATUS = { done: 'הושלמה', partial: 'חלקית' };
+    var extra = [], seen = {};
+    function addCol(k, n) { if (!seen[k]) { seen[k] = 1; extra.push({ k: k, n: n }); } }
+    rows.forEach(function (a) {
+      var sn = a.dept_snap || {};
+      if (a.type === 'mystery') (sn.stages || []).forEach(function (x) { addCol('s:' + x.id, 'שלב: ' + x.name); });
+      else if (a.type !== 'tasting') (sn.depts || []).forEach(function (x) { addCol('d:' + x.id, 'מחלקה: ' + x.name); });
+    });
+    var head = ['תאריך', 'שעה', 'סוג', 'סניף', 'סטטוס', 'ציון', 'מתוך', 'נבדק %', 'לא מייצגת', 'מבקר', 'מנהל משמרת', 'משמרת', 'סיבת סגירה', 'מה היה טוב', 'סיכום', 'מחירים לא תואמים', 'נערכה', 'מזהה'].concat(extra.map(function (x) { return x.n; }));
+    var out = [head];
+    rows.forEach(function (a) {
+      var d = a.data || {}, r = a.result || {}, dt = new Date(a.started_at), s = scoreOf(a);
+      var who = a.type === 'mystery' && d.source === 'external' ? 'מבחוץ' + (d.guest_name ? ': ' + d.guest_name : '') : (d.auditor || '');
+      var sum = typeof d.summary === 'string' ? d.summary : (d.summary && d.summary.text) || '';
+      var line = [pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + '/' + dt.getFullYear(), pad(dt.getHours()) + ':' + pad(dt.getMinutes()),
+        J.TYPE_NAMES[a.type] || a.type, J.branchName(a.branch_id), STATUS[a.status] || a.status, s == null ? '' : s, scale(a.type),
+        a.coverage == null ? '' : Math.round(a.coverage), a.not_representative ? 'כן' : '', who, d.manager || '', d.shift || '', a.partial_reason || '',
+        d.highlight || '', sum, a.type === 'mystery' ? (r.mismatches || 0) : '', (d.edits || []).length || '', a.id];
+      extra.forEach(function (x) {
+        var id = x.k.slice(2), y = x.k[0] === 's' ? (r.stages || {})[id] : (r.depts || {})[id];
+        var own = x.k[0] === 's' ? a.type === 'mystery' : a.type === 'full' || a.type === 'quick';
+        line.push(own && y && !y.partial && y.score != null ? y.score : '');
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function exportCsv() {
+    var b = $('hCsv'); if (!b || b.disabled) return;
+    if (!navigator.onLine) { J.toast('אין קליטה. הייצוא נטען מהענן.'); return; }
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    var all = [], STEP = 500;
+    function page(off) {
+      return buildQuery(off, CSV_COLS, STEP).then(function (r) {
+        if (r.error) throw r.error;
+        all = all.concat(r.data || []);
+        if ((r.data || []).length === STEP && all.length < 10000) return page(off + STEP);
+      });
+    }
+    page(0).then(function () {
+      b.disabled = false; b.textContent = '⬇️ לאקסל';
+      if (!all.length) { J.toast('אין ביקורות לייצוא בסינון הזה'); return; }
+      // BOM + CRLF: Excel opens Hebrew correctly
+      var text = '\ufeff' + csvRows(all).map(function (l) { return l.map(csvCell).join(','); }).join('\r\n');
+      var d = new Date(), name = 'JEMS-ביקורות-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.csv';
+      var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+      var u = URL.createObjectURL(blob), l = document.createElement('a');
+      l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      J.toast('⬇️ ירד קובץ עם ' + all.length + ' ביקורות');
+    }, function () { b.disabled = false; b.textContent = '⬇️ לאקסל'; J.toast('הייצוא לא הצליח. נסה שוב.'); });
   }
   function reload() {
     H.rows = []; H.done = false; H.loading = false; H.key = qKey(); H.total = null;
@@ -487,5 +551,5 @@
   // register: app.js go() looks here before its own placeholder screens
   A.views.history = viewHistory;
   A.views.trends = viewTrends;
-  window.JEMS_TRENDS = { _aggregate: aggregate, _scoreOf: scoreOf, _H: H, _T: T };
+  window.JEMS_TRENDS = { _aggregate: aggregate, _scoreOf: scoreOf, _H: H, _T: T, _csvRows: csvRows, _csvCell: csvCell };
 })();

@@ -103,7 +103,7 @@
     var pct = res.total ? Math.round(res.answered / res.total * 100) : 0;
     m.innerHTML =
       '<div class="fhead"><button class="icon-btn" id="tBack" aria-label="חזרה לבית">→</button>' +
-      '<div class="ft"><b>בדיקת מנות · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + saveState() + '</span> · <span id="tCount">' + ds.length + ' מנות</span></small></div>' +
+      '<div class="ft"><b>' + I.editTag(row) + 'בדיקת מנות · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + saveState() + '</span> · <span id="tCount">' + ds.length + ' מנות</span></small></div>' +
       '<button class="btn btn-sm" id="tFinish">סיום</button></div>' +
       '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="tscore"><span>ציון מנות</span><b class="t-' + tone5(res.score5, col5(row)) + '" id="tScore">' + fmt1(res.score5) + '</b><small>מתוך 5</small></div>' +
@@ -354,7 +354,7 @@
     var res = compute(row);
     row.status = status; row.partial_reason = reason;
     row.not_representative = res.not_representative;
-    row.finished_at = new Date().toISOString();
+    I.finishing(row);
     save(row);
     J.closeSheet(); TF = null; document.body.classList.remove('in-tasting');
     toast(status === 'done' ? 'בדיקת המנות נשמרה' : 'נשמרה כבדיקה חלקית');
@@ -390,7 +390,7 @@
       (a.not_representative ? '<span class="pill">לא מייצגת · לא נכנסת לממוצעים</span>' : '') + '<span class="pill" id="rPrev" hidden></span></div>' +
       '<div class="kv card"><div>מבקר: <b>' + esc(d.auditor || '') + '</b></div>' + (d.manager ? '<div>מנהל משמרת: <b>' + esc(d.manager) + '</b></div>' : '') +
       (d.summary ? '<div>📝 <b>' + esc(d.summary) + '</b></div>' : '') + '</div>' +
-      '<div class="stack"><button class="btn btn-primary" id="waCopy">💬 העתק סיכום לוואטסאפ</button><a class="btn btn-line" id="waOpen" target="_blank" rel="noopener">פתח בוואטסאפ</a></div>' +
+      '<div id="xBar"></div>' +
       '<h3 class="sec">מנות (' + (d.dishes || []).length + ')</h3><div class="list">' + (d.dishes || []).map(function (x) {
         var c = (res.dishes || {})[x.id] || {}, r = x.r || {};
         var miss = Object.keys(x.ingr || {}).filter(function (k) { return x.ingr[k] === 'miss'; });
@@ -403,16 +403,14 @@
           (x.note ? '<p class="muted small">📝 ' + esc(x.note) + '</p>' : '') + '</div>';
       }).join('') + '</div>' +
       (photos.length ? '<h3 class="sec">תמונות (' + photos.length + ')</h3><div class="pgrid">' + photos.map(function (x) { return '<figure><img class="thumb" data-path="' + esc(x.p) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' : '') +
-      '<p class="muted small center">ציון מנות נפרד מציון הסניף ולא נכנס אליו. צפייה בלבד, עריכה ומחיקה בשלב 5.</p>';
+      '<p class="muted small center">ציון מנות נפרד מציון הסניף ולא נכנס אליו.</p><div id="xFoot"></div>';
     $('rBack').onclick = function () { J.go('home'); };
     var set = function (prev) {
-      var text = waText(a, prev);
-      $('waOpen').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-      $('waCopy').onclick = function () { I.copy(text); };
+      if (window.JEMS_EXPORT) window.JEMS_EXPORT.mount(m, a, { prev: prev });
       if (prev && s != null) { var dl = r1(s - prev.result.score5), el = $('rPrev'); if (el) { el.hidden = false; el.textContent = 'מול בדיקה קודמת ' + fmtDelta(dl) + ' ' + arrow(dl); } }
     };
     set(null);
-    prevTasting(a).then(function (p) { if ($('waCopy')) set(p); });
+    prevTasting(a).then(function (p) { if (p && $('xBar')) set(p); });
     I.loadThumbs(m);
     m.querySelectorAll('.thumb').forEach(function (t) { t.onclick = function () { viewPhoto(t.dataset.path, null); }; });
   }
@@ -574,6 +572,6 @@
   window.JEMS_TASTING = {
     start: start, form: form, save: save, compute: compute, report: report, pill: pill, partial: partial, summaryLine: summaryLine,
     // exposed for tests
-    _waText: waText, _loadLib: loadLib
+    _waText: waText, _loadLib: loadLib, _prev: prevTasting
   };
 })();

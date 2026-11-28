@@ -479,7 +479,7 @@ body.in-disc { overflow: hidden; }
 .dates .input { min-height: 46px; padding: 8px 10px; width: 100%; min-width: 0; max-width: 100%; }
 .switch { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; margin-bottom: 6px; }
 .switch input { width: 22px; height: 22px; accent-color: var(--gold); }
-.hcount { margin: 0 0 8px; }
+.hcount { margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
 #hMore { margin-top: 12px; }
 
 .tsum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
@@ -548,3 +548,56 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 .prevtag { flex: none; font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 99px; padding: 1px 8px; }
 .dchip .fdot { position: absolute; top: 6px; inset-inline-end: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 .dchip { position: relative; }
+
+/* ================= stage 5b: export, edit, delete ================= */
+.xbar { margin: 0 0 12px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.row2 .btn { width: 100%; }
+.xdanger { color: var(--bad); }
+.xpend { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.xpend p { margin: 4px 0 10px; }
+.xpend .row2 { margin: 0; }
+.xsep { height: 1px; background: var(--line); margin: 14px 0; }
+.xwhat { margin-bottom: 16px; }
+.xwhat .type { min-height: 64px; padding: 12px 14px; }
+.xwhat .type .e { font-size: 26px; width: 36px; }
+.type.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+.xwhere { display: grid; gap: 8px; margin-bottom: 14px; }
+.xwhere .btn { justify-content: flex-start; gap: 8px; flex-wrap: wrap; text-align: right; }
+.xwhere .btn small { flex-basis: 100%; color: var(--muted); font-weight: 400; font-size: 13px; margin-top: -4px; }
+.xprev { display: grid; place-items: center; min-height: 80px; margin-bottom: 8px; }
+.xprev img { width: 62%; max-width: 260px; border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.xedits { margin: 14px 0 4px; display: grid; gap: 2px; text-align: center; }
+.xdel { margin-bottom: 12px; padding: 14px 16px; }
+.xdel b, .xdel small { display: block; }
+.xdel small { color: var(--muted); }
+.edtag { color: var(--gold); font-size: 13px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); border-radius: 99px; padding: 1px 8px; margin-inline-end: 4px; white-space: nowrap; }
+.addr { display: flex; gap: 8px; margin-bottom: 16px; }
+.addr .input { flex: 1; min-width: 0; }
+.rchip { display: inline-flex; align-items: stretch; }
+.rchip .chip { border-start-end-radius: 0; border-end-end-radius: 0; border-inline-end: 0; }
+.rdel { min-width: 40px; border: 1.5px solid var(--line); border-radius: 0 99px 99px 0; background: var(--surface); color: var(--muted); }
+[dir="rtl"] .rdel { border-radius: 99px 0 0 99px; }
+.rchip.on .rdel { border-color: var(--gold); }
+#printArea { display: none; }
+
+@media print {
+  body.printing > *:not(#printArea) { display: none !important; }
+  body.printing #printArea { display: block; }
+  body.printing { background: #fff; color: #24190d; font-size: 12pt; }
+  #printArea .phead { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #9c6a12; padding-bottom: 10px; margin-bottom: 14px; }
+  #printArea .phead img { width: 130px; height: auto; }
+  #printArea .phead b { display: block; font-size: 18pt; }
+  #printArea .phead small { color: #6e5b42; }
+  #printArea .card, #printArea .item, #printArea .mbar, #printArea figure, #printArea .ptable tr { break-inside: avoid; box-shadow: none; }
+  #printArea .fhead { display: block; border: 0; padding: 0; position: static; background: none; }
+  #printArea .bigscore { margin: 8px 0; }
+  #printArea .ink-light { display: none !important; }
+  #printArea .pgrid { grid-template-columns: repeat(3, 1fr); }
+  #printArea .thumb { width: 100%; height: auto; max-height: 220px; object-fit: cover; }
+  #printArea details > summary { list-style: none; }
+  #printArea h3.sec { break-after: avoid; }
+  @page { margin: 14mm; }
+}
+.xlast { flex-direction: column; gap: 0; line-height: 1.25; padding-top: 8px; padding-bottom: 8px; }
+.xlast small { font-weight: 500; font-size: 13px; opacity: .8; }

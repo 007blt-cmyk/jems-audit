@@ -1,6 +1,6 @@
 // Login code length must match Supabase: Auth, Email, Email OTP Length.
 var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
-/* ביקור סניף · JEM'S · 2.0 · שלב 1: כניסה ושלד. שלב 2: audit.js. שלב 3: tasting.js. שלב 4: mystery.js. שלב 5א: trends.js */
+/* ביקור סניף · JEM'S · 2.0 · שלב 1: כניסה ושלד. שלב 2: audit.js. שלב 3: tasting.js. שלב 4: mystery.js. שלב 5א: trends.js. שלב 5ב: export.js */
 (function () {
   'use strict';
   var C = window.JEMS_CONFIG;
@@ -314,7 +314,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function onSession(session) {
     // guest page of an invite link: no account needed, no app shell
     // all the scripts must be loaded first: the session can arrive before the last one runs
-    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS) { setTimeout(function () { onSession(session); }, 40); return; }
+    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT) { setTimeout(function () { onSession(session); }, 40); return; }
     var gm = /^#m\/([A-Za-z0-9]+)/.exec(location.hash || '');
     if (gm) { window.JEMS_MYSTERY.guest(gm[1]); return; }
     if (!session) { booted = null; state.me = null; state.roles = []; renderEmail(); return; }

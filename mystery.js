@@ -152,7 +152,7 @@
     }).join('');
     m.innerHTML =
       '<div class="fhead">' + (MF.guest ? '' : '<button class="icon-btn" id="mBack" aria-label="חזרה לבית">→</button>') +
-      '<div class="ft"><b>🕵️ לקוח סמוי · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + saveState() + '</span> · <span id="mCnt">' + res.answered + '/' + res.total + '</span></small></div>' +
+      '<div class="ft"><b>' + (MF.guest ? '' : I.editTag(row)) + '🕵️ לקוח סמוי · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + saveState() + '</span> · <span id="mCnt">' + res.answered + '/' + res.total + '</span></small></div>' +
       '<button class="btn btn-sm" id="mDisc" aria-label="מצב דיסקרטי">🕶️</button></div>' +
       '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="dstrip" id="mstrip">' + strip + '</div><div id="mbody"></div>';
@@ -535,7 +535,7 @@
   function finish(row, status, reason) {
     var res = compute(row);
     row.status = status; row.partial_reason = reason; row.not_representative = res.not_representative;
-    row.finished_at = new Date().toISOString();
+    I.finishing(row);
     save(row);
     J.closeSheet(); MF = null; closeDiscQuiet();
     toast(status === 'done' ? 'הביקור נשמר' : 'נשמר כביקור חלקי');
@@ -572,7 +572,7 @@
       '<div>' + esc([v.guests ? v.guests + ' סועדים' : '', v.seat, v.table ? 'שולחן ' + v.table : ''].filter(Boolean).join(' · ') || 'פרטי ביקור לא מולאו') + '</div>' +
       (v.waiter ? '<div>איש שירות: <b>' + esc(v.waiter) + '</b></div>' : '') + (d.bill_total != null ? '<div>סכום החשבון: <b>' + money(d.bill_total) + '</b></div>' : '') +
       (d.summary && d.summary.text ? '<div>📝 <b>' + esc(d.summary.text) + '</b></div>' : '') + '</div>' +
-      '<div class="stack"><button class="btn btn-primary" id="waCopy">💬 העתק סיכום לוואטסאפ</button><a class="btn btn-line" id="waOpen" target="_blank" rel="noopener">פתח בוואטסאפ</a></div>' +
+      '<div id="xBar"></div>' +
       '<div class="card tldr"><div class="lbl">💪 חוזקות</div>' + (ins.good.length ? '<ul>' + ins.good.slice(0, 3).map(function (x) { return '<li>' + esc(x.t) + ' · <b>' + fmt1(x.s) + '</b></li>'; }).join('') + '</ul>' : '<p class="muted small">אין שלב עם ציון גבוה.</p>') +
       '<div class="lbl">🎯 לשיפור</div>' + (ins.bad.length ? '<ul>' + ins.bad.slice(0, 3).map(function (x) { return '<li>' + esc(x.t) + (x.note ? ' · <span class="muted">' + esc(x.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted small">לא נמצאו נקודות חלשות.</p>') + '</div>' +
       summaryCard(d) +
@@ -597,11 +597,9 @@
       (ins.bad.length ? '<h3 class="sec">📌 המלצות לפעולה</h3><div class="list">' + ins.bad.map(function (x) { return '<div class="item"><div class="t"><b>' + esc(x.t) + '</b><small>' + esc(x.st.icon + ' ' + x.st.name) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div></div>'; }).join('') + '</div>' : '') +
       ((d.quick || []).length ? '<h3 class="sec">📝 הערות מהביקור</h3><div class="list">' + d.quick.map(function (q) { return '<div class="item"><div class="t"><b>' + esc(q.text) + '</b><small>' + hmOf(q.t) + '</small></div></div>'; }).join('') + '</div>' : '') +
       (photos.length ? '<h3 class="sec">תמונות (' + photos.length + ')</h3><div class="pgrid">' + photos.map(function (x) { return '<figure><img class="thumb" data-path="' + esc(x.p) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' : '') +
-      '<p class="muted small center">ציון לקוח סמוי נפרד מציון הסניף ולא נכנס אליו. צפייה בלבד, עריכה ומחיקה בשלב 5.</p>';
+      '<p class="muted small center">ציון לקוח סמוי נפרד מציון הסניף ולא נכנס אליו.</p><div id="xFoot"></div>';
     $('rBack').onclick = function () { J.go('home'); };
-    var text = waText(a);
-    $('waOpen').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-    $('waCopy').onclick = function () { I.copy(text); };
+    if (window.JEMS_EXPORT) window.JEMS_EXPORT.mount(m, a);
     I.loadThumbs(m);
     m.querySelectorAll('.thumb').forEach(function (th) { th.onclick = function () { viewPhoto(th.dataset.path, null); }; });
   }
