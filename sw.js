@@ -1,6 +1,6 @@
 // App shell cache. Data from Supabase is never cached here.
-var CACHE = 'jems-audit-s3-v8';
-var SHELL = ['./', 'index.html', 'style.css?v=8', 'app.js?v=8', 'config.js?v=8', 'audit.js?v=8', 'tasting.js?v=8', 'vendor/supabase.js',
+var CACHE = 'jems-audit-s4-v9';
+var SHELL = ['./', 'index.html', 'style.css?v=9', 'app.js?v=9', 'config.js?v=9', 'audit.js?v=9', 'tasting.js?v=9', 'mystery.js?v=9', 'vendor/supabase.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/logo-dark-ink.png', 'icons/logo-light-ink.png', 'icons/sun-dark-ink.png', 'icons/sun-light-ink.png'];
 self.addEventListener('install', function (e) {
