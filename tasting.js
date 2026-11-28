@@ -143,7 +143,8 @@
       }).join('') +
       '<label class="field"><span>הערה</span><input class="input" data-note="' + x.id + '" value="' + esc(x.note || '') + '" placeholder="מה לשפר או לשמר"></label>' +
       '<div class="iact"><label class="cam" id="cam-' + x.id + '" aria-label="צילום המנה">📷' + ((x.photos || []).length ? '<i>' + x.photos.length + '</i>' : '') +
-      '<input type="file" accept="image/*" data-photo="' + x.id + '" hidden></label>' +
+      '<input type="file" accept="image/*" capture="environment" data-photo="' + x.id + '" hidden></label>' +
+      '<label class="cam gal" aria-label="בחירה מהגלריה">🖼️<input type="file" accept="image/*" data-photo="' + x.id + '" hidden></label>' +
       '<div class="thumbs">' + (x.photos || []).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" data-dish="' + x.id + '" alt="תמונת המנה">'; }).join('') + '</div>' +
       '<button class="link danger-t" data-del="' + x.id + '">הסר מנה</button></div>' +
       '</div></section>';
@@ -169,7 +170,7 @@
     if (a.ref_photo) {
       var last = (x.photos || [])[x.photos ? x.photos.length - 1 : 0];
       h += '<div class="refpair"><figure><img class="thumb big" data-path="' + esc(a.ref_photo) + '" alt="תמונת ייחוס"><figcaption>ייחוס</figcaption></figure>' +
-        '<figure>' + (last ? '<img class="thumb big" data-path="' + esc(last) + '" data-dish="' + x.id + '" alt="מה שהוגש">' : '<label class="thumb big ph" aria-label="צלם את המנה">📷<input type="file" accept="image/*" data-photo="' + x.id + '" hidden></label>') + '<figcaption>מה שהוגש</figcaption></figure></div>';
+        '<figure>' + (last ? '<img class="thumb big" data-path="' + esc(last) + '" data-dish="' + x.id + '" alt="מה שהוגש">' : '<label class="thumb big ph" aria-label="צלם את המנה">📷<input type="file" accept="image/*" capture="environment" data-photo="' + x.id + '" hidden></label>') + '<figcaption>מה שהוגש</figcaption></figure></div>';
     }
     return h + '</div>';
   }

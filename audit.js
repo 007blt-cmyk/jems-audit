@@ -461,7 +461,8 @@
     var photos = (r.photos || []).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" alt="תמונה">'; }).join('');
     return '<div class="it' + (res ? ' ans ' + res : '') + '" id="it-' + it.id + '"><div class="il"><span>' + esc(it.label) + '</span>' + badge + '</div>' + ctl +
       '<div class="iact">' + extra + '<label class="cam" id="cam-' + it.id + '" aria-label="צילום לסעיף">📷' + ((r.photos || []).length ? '<i>' + r.photos.length + '</i>' : '') +
-      '<input type="file" accept="image/*" data-photo="' + it.id + '" hidden></label>' +
+      '<input type="file" accept="image/*" capture="environment" data-photo="' + it.id + '" hidden></label>' +
+      '<label class="cam gal" aria-label="בחירה מהגלריה">🖼️<input type="file" accept="image/*" data-photo="' + it.id + '" hidden></label>' +
       '<div class="thumbs">' + photos + '</div></div></div>';
   }
   function redrawItem(it) {

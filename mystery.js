@@ -347,7 +347,8 @@
     var sum = bill.reduce(function (a, x) { return a + (x.paid != null && x.paid !== '' ? Number(x.paid) : 0); }, 0);
     var h = '<label class="field"><span>סכום החשבון · ₪</span><input class="input" inputmode="decimal" id="mTotal" value="' + esc(d.bill_total == null ? '' : d.bill_total) + '" placeholder="הסכום הסופי בחשבון"></label>';
     if (!MF.guest) {
-      h += '<div class="iact"><label class="btn btn-line cam-wide">🧾 ' + ((d.receipt || []).length ? 'צלם שוב את החשבון' : 'צלם את החשבון') + '<input type="file" accept="image/*" data-rcpt="1" hidden></label></div>' +
+      h += '<div class="iact"><label class="btn btn-line cam-wide">🧾 ' + ((d.receipt || []).length ? 'צלם שוב את החשבון' : 'צלם את החשבון') + '<input type="file" accept="image/*" capture="environment" data-rcpt="1" hidden></label>' +
+        '<label class="link gal-link">🖼️ מהגלריה<input type="file" accept="image/*" data-rcpt="1" hidden></label></div>' +
         '<div class="thumbs">' + (d.receipt || []).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" data-kind="receipt" alt="צילום החשבון">'; }).join('') + '</div>';
     }
     if (!bill.length) return h + '<div class="notice">את הפריטים מהחשבון מוסיפים בשלב "אוכל": לכל פריט, המחיר ששולם.</div>';
@@ -484,7 +485,7 @@
       '<div class="disc-grid">' + tlist(MF.row).map(function (x) {
         return '<button class="disc-t' + (t[x.id] ? ' on' : '') + '" data-dt="' + x.id + '"><b>' + esc(x.label) + '</b><span>' + (t[x.id] ? hmOf(t[x.id]) : '·') + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="disc-bar">' + (MF.guest ? '' : '<label class="disc-b" aria-label="צילום">📷<i>' + ((d.photos || []).length || '') + '</i><input type="file" accept="image/*" id="dCam" hidden></label>') +
+      '<div class="disc-bar">' + (MF.guest ? '' : '<label class="disc-b" aria-label="צילום">📷<i>' + ((d.photos || []).length || '') + '</i><input type="file" accept="image/*" capture="environment" id="dCam" hidden></label>') +
       '<button class="disc-b" id="dNote" aria-label="הערה מהירה">📝<i>' + ((d.quick || []).length || '') + '</i></button></div>' +
       '<div class="disc-note" id="dNoteBox" hidden><textarea id="dNoteIn" rows="3" placeholder="הערה קצרה"></textarea><div class="mrow2"><button class="disc-b wide" id="dNoteOk">שמור</button><button class="disc-b wide" id="dNoteNo">ביטול</button></div></div>';
     $('dExit').onclick = closeDisc;

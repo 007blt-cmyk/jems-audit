@@ -460,3 +460,7 @@ body.in-disc { overflow: hidden; }
 .disc-note { position: fixed; inset: auto 14px calc(16px + var(--safe-b)); background: #0e0c09; border: 1px solid #2a241c; border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
 .disc-note[hidden] { display: none; }
 .disc-note textarea { width: 100%; background: #050403; color: #c8bba6; border: 1px solid #2a241c; border-radius: 10px; padding: 10px; font-size: 16px; resize: none; }
+
+/* מצלמה ישירה, והגלריה בכפתור נפרד ושקט יותר */
+.cam.gal { font-size: 17px; opacity: .8; border-style: dashed; }
+.gal-link { display: inline-block; margin: -4px 0 10px; cursor: pointer; }
