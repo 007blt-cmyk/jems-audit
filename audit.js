@@ -273,6 +273,7 @@
       }).join('') + '</div>' : '') +
         (isMy ? '' : '<label class="field"><span>מנהל המשמרת</span><input class="input" id="mgrIn" value="' + esc(lastMgr) + '" placeholder="לא חובה" autocomplete="off"></label>') +
         '<div class="hint-line">' + (type === 'tasting' ? T().summaryLine(b) : isMy ? M().summaryLine(b) : snapSummary(b, type)) + '</div>' +
+        (type === 'full' || type === 'quick' ? '<div id="resumeBox"></div>' : '') +
         '<button class="btn btn-primary" id="goAudit">' + (type === 'tasting' ? 'התחל בדיקה' : isMy ? 'התחל ביקור' : 'התחל ביקורת') + '</button>' : '<p class="muted">בחר סניף כדי להמשיך.</p>'));
     document.querySelectorAll('#brChips .chip').forEach(function (c) { c.onclick = function () { pickBranch(type, c.dataset.b); }; });
     document.querySelectorAll('#shChips .chip').forEach(function (c) {
@@ -283,8 +284,28 @@
       var sh = document.querySelector('#shChips .chip.on');
       if (isMy) { M().start(bid); return; }
       var mgr = $('mgrIn').value.trim(); lsSet(key('lastmgr-' + bid), mgr);
-      if (type === 'tasting') T().start(bid, sh ? sh.dataset.s : '', mgr); else startAudit(type, bid, sh ? sh.dataset.s : '', mgr);
+      var rz = $('resumeIn'), focus = rz && rz.checked ? resumeOffer : null;
+      if (type === 'tasting') T().start(bid, sh ? sh.dataset.s : '', mgr); else startAudit(type, bid, sh ? sh.dataset.s : '', mgr, focus);
     };
+    if (b && (type === 'full' || type === 'quick')) offerResume(type, b);
+  }
+  // stage 5a: the last saved audit of this branch and type. What it left unchecked can come first this time.
+  var resumeOffer = null;
+  function offerResume(type, b) {
+    resumeOffer = null;
+    if (!navigator.onLine) return;
+    var snapIds = {}; buildSnap(b, type).depts.forEach(function (d) { d.items.forEach(function (it) { snapIds[it.id] = 1; }); });
+    sb.from('audits').select('id,started_at,result').eq('branch_id', b.id).eq('type', type).neq('status', 'draft')
+      .order('started_at', { ascending: false }).limit(1).then(function (r) {
+        var el = $('resumeBox'); if (!el || r.error || !r.data || !r.data[0]) return;
+        var last = r.data[0], nc = (last.result && last.result.not_checked) || {}, ids = [];
+        Object.keys(nc).forEach(function (k) { (nc[k] || []).forEach(function (id) { if (snapIds[id]) ids.push(id); }); });
+        if (!ids.length) return;
+        resumeOffer = { from: last.id, date: last.started_at, ids: ids };
+        el.innerHTML = '<label class="resume" id="resumeLbl"><input type="checkbox" id="resumeIn"><span><b>⏮️ להתחיל ממה שלא נבדק בפעם הקודמת</b>' +
+          '<small>בביקורת מ-' + dm(last.started_at) + ' לא נבדקו ' + ids.length + ' סעיפים. הם יסומנו בטופס, והטופס ייפתח במחלקה הראשונה שלהם.</small></span></label>';
+        $('resumeIn').onchange = function () { $('resumeLbl').classList.toggle('on', this.checked); };
+      }, function () {});
   }
   function guessShift(shifts) { if (shifts.length < 2) return 0; return new Date().getHours() >= 16 ? shifts.length - 1 : 0; }
   function snapSummary(b, type) {
@@ -292,7 +313,7 @@
     s.depts.forEach(function (d) { n += d.items.length; d.items.forEach(function (i) { if (i.critical) c++; }); });
     return s.depts.length + ' מחלקות · ' + n + ' סעיפים · ' + c + ' קריטיים';
   }
-  function startAudit(type, bid, shift, mgr) {
+  function startAudit(type, bid, shift, mgr, focus) {
     var b = branch(bid);
     var row = {
       id: uuid(), branch_id: bid, created_by: uid(), type: type, status: 'draft',
@@ -300,6 +321,12 @@
       dept_snap: buildSnap(b, type),
       data: { shift: shift, manager: mgr, auditor: J.displayName(), items: {}, depts: {}, defect_check: {}, open_defects: [], summary: '', highlight: '' }
     };
+    if (focus && focus.ids.length) {
+      var fi = {}; focus.ids.forEach(function (id) { fi[id] = 1; });
+      row.data.focus = { from: focus.from, date: focus.date, ids: focus.ids };
+      var first = row.dept_snap.depts.findIndex(function (d) { return d.items.some(function (it) { return fi[it.id]; }); });
+      if (first > 0) row.data.last_dept = first;
+    }
     // open long-term defects of this branch, as a checklist at the start
     var cached = lsGet(key('defcache-' + bid), []);
     var go = function (list) {
@@ -341,6 +368,8 @@
     });
   }
   function depts() { return F.row.dept_snap.depts; }
+  function inFocus(id) { var f = F && F.row.data.focus; return !!(f && f.ids && f.ids.indexOf(id) >= 0); }
+  function focusLeft(d) { return d.items.some(function (it) { return inFocus(it.id) && !itemResult(it, F.row.data.items[it.id]); }); }
   function rec(itemId) { var it = F.row.data.items; return it[itemId] || (it[itemId] = {}); }
   function deptDone(d, res) { var x = res.depts[d.id]; return x && x.answered === x.total; }
 
@@ -353,7 +382,7 @@
       depts().map(function (d, i) {
         var x = res.depts[d.id] || {};
         var cls = 'dchip' + (i === F.dept ? ' on' : '') + (x.answered === x.total ? ' done' : '') + (x.bad ? ' has-bad' : '');
-        return '<button class="' + cls + '" data-d="' + i + '"><span>' + esc(d.icon || '•') + '</span><b>' + esc(d.name) + '</b><small>' + (x.answered === x.total ? '✓' : x.answered + '/' + x.total) + '</small></button>';
+        return '<button class="' + cls + '" data-d="' + i + '"><span>' + esc(d.icon || '•') + '</span><b>' + esc(d.name) + '</b><small>' + (x.answered === x.total ? '✓' : x.answered + '/' + x.total) + '</small>' + (focusLeft(d) ? '<i class="fdot" aria-label="יש כאן סעיפים שלא נבדקו בפעם הקודמת"></i>' : '') + '</button>';
       }).join('');
     m.innerHTML =
       '<div class="fhead">' +
@@ -439,7 +468,7 @@
   }
   function itemHtml(it) {
     var r = F.row.data.items[it.id] || {}, res = itemResult(it, r);
-    var badge = it.critical ? '<span class="crit">קריטי</span>' : '';
+    var badge = (it.critical ? '<span class="crit">קריטי</span>' : '') + (inFocus(it.id) && !res ? '<span class="prevtag">⏮️ לא נבדק בפעם הקודמת</span>' : '');
     var ctl;
     if (it.kind === 'temp') {
       var lim = it.max != null ? 'עד ' + it.max + '°' : it.min != null ? 'מעל ' + it.min + '°' : '';
