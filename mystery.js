@@ -39,7 +39,7 @@
   }
   function mismatch(x) { return x.lib_price != null && x.lib_price !== '' && x.paid != null && x.paid !== '' && Number(x.paid) !== Number(x.lib_price); }
   function compute(row) {
-    var d = row.data || {}, items = d.items || {}, mc = I.minCov() / 100;
+    var d = row.data || {}, items = d.items || {}, mc = I.minCov(row) / 100;
     var out = {}, sum = 0, n = 0, answered = 0, total = 0, dishes = {};
     (d.bill || []).forEach(function (x) { if (x.rate) dishes[x.id] = dishScore(x, row); });
     stages(row).forEach(function (s) {
@@ -59,7 +59,7 @@
     var coverage = total ? Math.round(answered / total * 1000) / 10 : 0;
     return {
       overall: null, score10: n ? r1(sum / n) : null, stages: out, dishes: dishes, answered: answered, total: total, coverage: coverage,
-      mismatches: (d.bill || []).filter(mismatch).length, not_representative: coverage < I.minCov()
+      mismatches: (d.bill || []).filter(mismatch).length, not_representative: coverage < I.minCov(row)
     };
   }
   function packResult(row) {
@@ -94,7 +94,7 @@
   }
   function buildSnap(t, q) {
     return { kind: 'mystery', version: t.version || 1, stages: I.clone(t.stages || []), food_criteria: I.clone(t.food_criteria || FOOD_CRIT),
-      times: I.clone(t.times || []), gaps: I.clone(t.gaps || []), colors: I.clone(t.colors || { green: 8, yellow: 6 }), beer_q: q ? I.clone(q) : null };
+      times: I.clone(t.times || []), gaps: I.clone(t.gaps || []), colors: I.clone(t.colors || { green: 8, yellow: 6 }), beer_q: q ? I.clone(q) : null, min_coverage: I.minCov() };
   }
   function emptyData(src, name) {
     var now = new Date();
@@ -650,12 +650,13 @@
     var sm = d.summary || {};
     if (sm.impression != null || sm.ret || sm.nps != null) L.push('', [sm.impression != null ? 'רושם ' + sm.impression + '/10' : '', sm.ret ? (sm.ret === 'yes' ? 'הייתי חוזר' : 'לא הייתי חוזר') : '', sm.nps != null ? 'ממליץ ' + sm.nps + '/10' : ''].filter(Boolean).join(' · '));
     if (sm.text) L.push('📝 ' + sm.text);
-    L.push('', '_כן = 10, לא = 1, דירוג 1 עד 5 מומר ל-1 עד 10 · 🟢 ' + c.green + ' ומעלה · 🟡 ' + c.yellow + ' עד ' + fmt1(c.green - 0.1) + ' · 🔴 מתחת ל-' + c.yellow + '_');
+    L.push('', '_כן = 10, לא = 1, דירוג 1 עד 5 מומר ל-1 עד 10 · 🟢 ' + c.green + ' ומעלה · 🟡 ' + c.yellow + ' עד ' + fmt1(c.green - 0.1) + ' · 🔴 מתחת ל-' + c.yellow + '_', '', I.SIG);
     return L.join('\n');
   }
 
   // ---------- invite links (super admin) ----------
-  function linkUrl(tk) { return location.origin + location.pathname + '#m/' + tk; }
+  // stage 6a: the link goes to guest.html, which has its own neutral WhatsApp card, then on to #m/<token>
+  function linkUrl(tk) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'guest.html?t=' + tk; }
   function linkState(l) {
     var t = todayStr();
     if (l.used_at) return { k: 'used', t: '✓ נשלח ' + I.dm(l.used_at) };

@@ -36,7 +36,7 @@
     var coverage = total ? Math.round(answered / total * 1000) / 10 : 0;
     return {
       overall: null, score5: vals.length ? r1(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : null,
-      dishes: out, answered: answered, total: total, coverage: coverage, not_representative: total > 0 && coverage < I.minCov()
+      dishes: out, answered: answered, total: total, coverage: coverage, not_representative: total > 0 && coverage < I.minCov(row)
     };
   }
   function save(row) {
@@ -78,7 +78,7 @@
       id: I.uuid(), branch_id: bid, created_by: I.uid(), type: 'tasting', status: 'draft',
       started_at: new Date().toISOString(), not_representative: false, partial_reason: null, finished_at: null,
       // snapshot of the criteria and colors at this moment. Later settings changes never touch it.
-      dept_snap: { kind: 'tasting', version: tset().version || 1, criteria: I.clone(crit()), colors: I.clone(col5()) },
+      dept_snap: { kind: 'tasting', version: tset().version || 1, criteria: I.clone(crit()), colors: I.clone(col5()), min_coverage: I.minCov() },
       data: { shift: shift, manager: mgr, auditor: J.displayName(), dishes: [], summary: '' }
     };
     save(row);
@@ -440,7 +440,7 @@
     if (d.summary) L.push('', '📝 ' + d.summary);
     var ph = []; (d.dishes || []).forEach(function (x) { (x.photos || []).forEach(function () { ph.push(x.name); }); });
     if (ph.length) { L.push('', '*תמונות (' + ph.length + ')*'); ph.forEach(function (w, i) { L.push((i + 1) + '. ' + w); }); }
-    L.push('', '_דירוג 1 עד 5 · 🟢 ' + cl.green + ' ומעלה · 🟡 ' + cl.yellow + ' עד ' + fmt1(cl.green - 0.1) + ' · 🔴 מתחת ל-' + cl.yellow + '_');
+    L.push('', '_דירוג 1 עד 5 · 🟢 ' + cl.green + ' ומעלה · 🟡 ' + cl.yellow + ' עד ' + fmt1(cl.green - 0.1) + ' · 🔴 מתחת ל-' + cl.yellow + '_', '', I.SIG);
     return L.join('\n');
   }
 

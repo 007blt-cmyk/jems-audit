@@ -6,6 +6,7 @@
 
   var REASONS = ['אין זמן', 'הפרעה תפעולית', 'סניף סגור חלקית', 'אחר'];
   var DAY = 86400000;
+  var SIG = "_מערכת הביקורת של JEM'S_";
 
   // ---------- small helpers ----------
   function uuid() {
@@ -25,11 +26,31 @@
   function uid() { return S.me && S.me.id; }
   function branch(id) { return S.branches.find(function (b) { return b.id === id; }) || null; }
   function gen() { return S.general || {}; }
-  function colors() { return gen().colors || { green: 8, yellow: 6 }; }
-  function cap() { return gen().critical_cap != null ? Number(gen().critical_cap) : 5.9; }
-  function minCov() { return gen().min_coverage != null ? Number(gen().min_coverage) : 50; }
-  function tone(s) { if (s == null) return 'none'; var c = colors(); return s >= c.green ? 'green' : s >= c.yellow ? 'yellow' : 'red'; }
-  function toneEmoji(s) { return { green: '🟢', yellow: '🟡', red: '🔴', none: '⚪' }[tone(s)]; }
+  // Score rules: color thresholds, critical cap, minimum coverage. Stage 6a: every new full or quick audit keeps
+  // a copy in dept_snap.rules, so a settings change never touches a saved audit. Older ones used these values.
+  var LEGACY = { colors: { green: 8, yellow: 6 }, critical_cap: 5.9, min_coverage: 50 };
+  function curRules() {
+    var g = gen();
+    return { colors: g.colors || LEGACY.colors, critical_cap: g.critical_cap != null ? Number(g.critical_cap) : 5.9, min_coverage: g.min_coverage != null ? Number(g.min_coverage) : 50 };
+  }
+  function rulesOf(row) {
+    var sn = row && row.dept_snap;
+    if (!sn) return curRules();
+    if (sn.rules) return sn.rules;
+    if (row.type === 'full' || row.type === 'quick') return LEGACY;
+    return curRules();
+  }
+  var RR = null; // the saved audit on screen, if any
+  function ctxRow() { return RR || (F && F.row) || null; }
+  function colors(row) { return rulesOf(row || ctxRow()).colors; }
+  function cap(row) { return Number(rulesOf(row || ctxRow()).critical_cap); }
+  function minCov(row) {
+    var r = row || ctxRow(), sn = r && r.dept_snap;
+    if (sn && sn.min_coverage != null) return Number(sn.min_coverage);
+    return Number(rulesOf(r).min_coverage);
+  }
+  function tone(s, row) { if (s == null) return 'none'; var c = colors(row); return s >= c.green ? 'green' : s >= c.yellow ? 'yellow' : 'red'; }
+  function toneEmoji(s, row) { return { green: '🟢', yellow: '🟡', red: '🔴', none: '⚪' }[tone(s, row)]; }
   function main() { return document.getElementById('main'); }
   function T() { return window.JEMS_TASTING; } // stage 3: dish tastings live in tasting.js
   function isT(row) { return row && row.type === 'tasting'; }
@@ -178,7 +199,7 @@
       var items = (d.items || []).filter(function (i) { return type !== 'quick' || (i.quick != null ? i.quick : i.critical); });
       return { id: d.id, name: d.name, icon: d.icon, weight: d.weight, cat: d.cat, monthly: !!d.monthly, items: clone(items) };
     }).filter(function (d) { return d.items.length; });
-    return { config_version: gen().config_version || 1, legacy_branch: cfg.legacy_id || null, depts: depts };
+    return { config_version: gen().config_version || 1, legacy_branch: cfg.legacy_id || null, rules: clone(curRules()), depts: depts };
   }
   function itemResult(item, rec) {
     if (!rec) return null;
@@ -197,7 +218,7 @@
   function compute(row) {
     var snap = row.dept_snap || { depts: [] }, items = (row.data && row.data.items) || {};
     var depts = {}, wS = 0, sS = 0, total = 0, answered = 0, notChecked = {}, critUnchecked = [];
-    var mc = minCov() / 100;
+    var mc = minCov(row) / 100;
     snap.depts.forEach(function (d) {
       var ok = 0, bad = 0, na = 0, crit = false, miss = [];
       d.items.forEach(function (it) {
@@ -208,7 +229,7 @@
       var t = d.items.length, a = ok + bad + na;
       total += t; answered += a;
       var s = ok + bad ? 1 + 9 * ok / (ok + bad) : null;
-      if (s != null && crit) s = Math.min(s, cap());
+      if (s != null && crit) s = Math.min(s, cap(row));
       s = s == null ? null : r1(s);
       var partial = t > 0 && a / t < mc;
       var w = Number(d.weight) || 0;
@@ -219,7 +240,7 @@
     var coverage = total ? Math.round(answered / total * 1000) / 10 : 0;
     return {
       overall: wS ? r1(sS / wS) : null, coverage: coverage, answered: answered, total: total,
-      not_representative: coverage < minCov(), depts: depts, not_checked: notChecked, crit_unchecked: critUnchecked
+      not_representative: coverage < minCov(row), depts: depts, not_checked: notChecked, crit_unchecked: critUnchecked
     };
   }
   function store(row) {
@@ -396,6 +417,7 @@
 
   function renderForm() {
     var m = main(); if (!m) return;
+    RR = null;
     var row = F.row, b = branch(row.branch_id), res = compute(row);
     var hasDef = (row.data.open_defects || []).length > 0;
     var pct = res.total ? Math.round(res.answered / res.total * 100) : 0;
@@ -841,7 +863,7 @@
     var s = a.result && a.result.overall;
     return '<span class="pills">' + (a.status === 'partial' ? '<span class="pill pill-warn">חלקית</span>' : '') +
       (a.not_representative ? '<span class="pill">לא מייצגת</span>' : '') +
-      '<span class="score-chip t-' + tone(s) + '">' + fmt1(s) + '</span></span>';
+      '<span class="score-chip t-' + tone(s, a) + '">' + fmt1(s) + '</span></span>';
   }
 
   // ---------- saved audit: view only ----------
@@ -856,6 +878,7 @@
     });
   }
   function renderReport(m, a) {
+    RR = a;
     var snap = a.dept_snap || { depts: [] }, res = a.result || compute(a), items = (a.data && a.data.items) || {};
     var s = res.overall, d = a.data || {};
     var flags = [];
@@ -900,7 +923,7 @@
   }
   // WhatsApp text, in the 1.5.1 wording
   function waText(a) {
-    var snap = a.dept_snap || { depts: [] }, res = a.result || compute(a), d = a.data || {}, items = d.items || {}, c = colors();
+    var snap = a.dept_snap || { depts: [] }, res = a.result || compute(a), d = a.data || {}, items = d.items || {}, c = colors(a);
     var s = res.overall;
     var L = [
       "🍺 *ג'מס · סיכום ביקורת" + (a.type === 'quick' ? ' בזק ⚡' : '') + '*',
@@ -908,16 +931,16 @@
       '🗓️ ' + dmy(a.started_at) + (d.shift ? ' · ' + d.shift : ''),
       '👤 מבקר: ' + (d.auditor || '') + (d.manager ? ' · מנהל משמרת: ' + d.manager : ''),
       '',
-      '*ציון כולל: ' + fmt1(s) + '/10* ' + toneEmoji(s) + ' · נבדק ' + Math.round(res.coverage || 0) + '%'
+      '*ציון כולל: ' + fmt1(s) + '/10* ' + toneEmoji(s, a) + ' · נבדק ' + Math.round(res.coverage || 0) + '%'
     ];
     if (a.status === 'partial') L.push('⏹️ נסגרה חלקית' + (a.partial_reason ? ': ' + a.partial_reason : ''));
-    if (a.not_representative) L.push('_לא מייצגת: נבדק פחות מ-' + minCov() + '%_');
+    if (a.not_representative) L.push('_לא מייצגת: נבדק פחות מ-' + minCov(a) + '%_');
     L.push('', '*מחלקות*');
     snap.depts.forEach(function (dp) {
       var x = (res.depts || {})[dp.id] || {}, note = ((d.depts || {})[dp.id] || {}).note;
       if (x.partial) { if (x.answered) L.push('⚪ ' + dp.name + ' · חלקית'); return; }
       if (x.score == null) return;
-      L.push(toneEmoji(x.score) + ' ' + dp.name + ' ' + fmt1(x.score) + (x.critFail ? ' ⚠️' : '') + (note ? ' · ' + note : ''));
+      L.push(toneEmoji(x.score, a) + ' ' + dp.name + ' ' + fmt1(x.score) + (x.critFail ? ' ⚠️' : '') + (note ? ' · ' + note : ''));
     });
     var flags = [];
     snap.depts.forEach(function (dp) { dp.items.forEach(function (it) { var r = items[it.id]; if (r && r.flag) flags.push(r.flag); }); });
@@ -934,6 +957,7 @@
     if (d.highlight) L.push('💪 ' + d.highlight);
     if (d.summary) L.push('📝 ' + d.summary);
     L.push('', '_🟢 ' + c.green + ' ומעלה תקין · 🟡 בין ' + c.yellow + ' ל-' + fmt1(c.green - 0.1) + ' טעון שיפור · 🔴 מתחת ל-' + c.yellow + ' דורש טיפול · ⚠️ כשל קריטי_');
+    L.push('', SIG);
     return L.join('\n');
   }
 
@@ -1036,7 +1060,7 @@
     // shared with tasting.js
     _i: { store: store, cloudRow: cloudRow, local: local, setLocal: setLocal, uuid: uuid, compress: compress, idbPut: idbPut, idbDel: idbDel, photoq: photoq, setPhotoq: setPhotoq,
       loadThumbs: loadThumbs, photoUrl: photoUrl, copy: copy, pendingCount: pendingCount, syncBadge: syncBadge, branch: branch, lsGet: lsGet, lsSet: lsSet, key: key,
-      dmy: dmy, hm: hm, dm: dm, fmt1: fmt1, r1: r1, getAudit: getAudit, minCov: minCov, REASONS: REASONS, uid: uid, clone: clone, sync: sync,
+      dmy: dmy, hm: hm, dm: dm, fmt1: fmt1, r1: r1, getAudit: getAudit, minCov: function (row) { return row ? minCov(row) : curRules().min_coverage; }, curRules: curRules, rulesOf: rulesOf, SIG: SIG, REASONS: REASONS, uid: uid, clone: clone, sync: sync,
       finishing: finishing, takeFinished: takeFinished, editing: editing, editTag: editTag, idbGet: idbGet, today: today, colors: colors, tone: tone, compute: compute, itemResult: itemResult },
     // exposed for tests
     _compute: compute, _buildSnap: buildSnap, _waText: waText

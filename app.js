@@ -1,6 +1,6 @@
 // Login code length must match Supabase: Auth, Email, Email OTP Length.
 var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
-/* ביקור סניף · JEM'S · 2.0 · שלב 1: כניסה ושלד. שלב 2: audit.js. שלב 3: tasting.js. שלב 4: mystery.js. שלב 5א: trends.js. שלב 5ב: export.js */
+/* ביקור סניף · JEM'S · 2.0 · שלב 1: כניסה ושלד. שלב 2: audit.js. שלב 3: tasting.js. שלב 4: mystery.js. שלב 5א: trends.js. שלב 5ב: export.js. שלב 6א: settings.js */
 (function () {
   'use strict';
   var C = window.JEMS_CONFIG;
@@ -57,6 +57,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   // ---------- error text ----------
   function authError(err) {
     var m = (err && (err.message || err.msg)) || '';
+    if (/banned/i.test(m)) return 'החשבון הזה הושבת. אם זו טעות, פנה לתומר.';
     if (/Database error|not_invited|Signups not allowed|saving new user/i.test(m)) return 'המייל הזה עוד לא הוזמן למערכת. בקש מתומר להוסיף אותך.';
     if (/after \d+ seconds|rate limit|too many/i.test(m)) return 'נשלחו יותר מדי קודים. חכה דקה ונסה שוב.';
     if (/expired|invalid|otp/i.test(m)) return 'הקוד לא נכון או שפג תוקפו. בדוק את המייל האחרון, או בקש קוד חדש.';
@@ -73,6 +74,8 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function brand() {
     return '<div class="brand">' + logoImg('logo', 'JEM\'S Beer Factory') + '<h1>ביקור סניף</h1><small>מערכת ביקורת ותפעול</small></div>';
   }
+  // personal signature on screens. Reports carry "מערכת הביקורת של JEM'S" instead, whoever sends them.
+  var SIGN = '<p class="sig">תומר בר-לוי · סמנכ"ל תפעול</p>';
   function renderEmail(err) {
     h('<div class="login"><div class="glow"></div>' + brand() +
       '<form class="card" id="emailForm" novalidate>' +
@@ -82,7 +85,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<div class="err" id="err">' + esc(err || '') + '</div>' +
       '<button class="btn btn-primary" id="sendBtn" type="submit">שלח לי קוד</button>' +
       '</form>' +
-      '<div class="row-links" style="justify-content:center">' + themeBtn() + '</div>' +
+      '<div class="row-links" style="justify-content:center">' + themeBtn() + '</div>' + SIGN +
       '</div>');
     var f = document.getElementById('emailForm');
     var inp = document.getElementById('email');
@@ -124,7 +127,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<button class="btn btn-primary" id="goBtn" type="submit">היכנס</button>' +
       '<div class="row-links"><button type="button" class="btn btn-ghost" id="backBtn">החלף מייל</button>' +
       '<button type="button" class="btn btn-ghost" id="resendBtn"' + (state.cooldown > 0 ? ' disabled' : '') + '>' + (state.cooldown > 0 ? 'קוד חדש בעוד ' + state.cooldown : 'שלח קוד חדש') + '</button></div>' +
-      '</form></div>');
+      '</form>' + SIGN + '</div>');
     var inp = document.getElementById('code');
     setTimeout(function () { inp.focus(); }, 50);
     inp.addEventListener('input', function () {
@@ -154,18 +157,20 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       sb.from('profiles').select('id,email,full_name').eq('id', user.id).maybeSingle(),
       sb.from('user_roles').select('role,is_primary').eq('user_id', user.id),
       sb.from('branches').select('id,code,name,ownership,sort,config').eq('active', true).order('sort'),
-      sb.from('settings').select('key,value').in('key', ['general', 'tasting', 'mystery'])
+      sb.from('settings').select('key,value').in('key', ['general', 'tasting', 'mystery', 'shortcuts'])
     ]).then(function (res) {
       if (res[0].error || res[1].error || res[2].error) throw (res[0].error || res[1].error || res[2].error);
       var st = {}; (res[3].data || []).forEach(function (x) { st[x.key] = x.value; });
-      state.general = st.general || {}; state.tasting = st.tasting || {}; state.mystery = st.mystery || {};
+      state.general = st.general || {}; state.tasting = st.tasting || {}; state.mystery = st.mystery || {}; state.shortcuts = st.shortcuts || { list: [] };
 
       state.me = res[0].data || { id: user.id, email: user.email };
       var roles = res[1].data || [];
       roles.sort(function (a, b) { return (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0); });
       state.roles = roles.map(function (r) { return r.role; });
       state.branches = res[2].data || [];
-      A().saveMeta(user.id, { me: state.me, roles: state.roles, branches: state.branches, general: state.general, tasting: state.tasting, mystery: state.mystery });
+      A().saveMeta(user.id, { me: state.me, roles: state.roles, branches: state.branches, general: state.general, tasting: state.tasting, mystery: state.mystery, shortcuts: state.shortcuts });
+      // "last seen" for the users screen. Not important enough to wait for.
+      sb.rpc('touch_seen').then(function () {}, function () {});
     });
   }
 
@@ -191,6 +196,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     var sbtn = document.getElementById('setBtn'); if (sbtn) sbtn.onclick = function () { go('settings'); };
     go(state.tab, state.param);
     A().start();
+    if (isAdmin() && window.JEMS_SETTINGS) window.JEMS_SETTINGS.countFeedback();
   }
   function navBtn(id, i, l) { return '<button data-tab="' + id + '"><span class="i">' + i + '</span><span>' + l + '</span></button>'; }
   function go(tab, param) {
@@ -257,15 +263,18 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<label class="field"><span>השם שיופיע בדוחות</span><input class="input" id="nameIn" value="' + esc(state.me.full_name || '') + '" placeholder="למשל: תומר בר-לוי" autocomplete="name"></label>' +
       '<button class="btn btn-primary" id="saveName">שמור שם</button></div>') +
       (state.roles.length ? '<h3 class="sec">כלים</h3><div class="menu"><button class="btn" id="libBtn">🍽️ ספריית מנות</button>' +
-        (isAdmin() ? '<button class="btn" id="mlBtn">🕵️ קישורי לקוח סמוי</button>' : '') + '</div>' : '') +
+        (isAdmin() ? '<button class="btn" id="mlBtn">🕵️ קישורי לקוח סמוי</button><button class="btn" id="setRow">⚙️ הגדרות</button>' : '') +
+        '<button class="btn" id="fbBtn">💬 משוב לתומר</button></div>' : '') +
       '<h3 class="sec">כללי</h3><div class="menu">' +
       '<button class="btn" id="themeRow">' + (theme() === 'light' ? '🌙 עבור למצב לילה' : '☀️ עבור למצב יום') + '</button>' +
       '<button class="btn" id="outBtn">🚪 התנתק</button></div>' +
-      '<p style="color:var(--faint);font-size:13px;text-align:center;margin-top:24px">גרסה ' + esc(C.version) + '</p>';
+      SIGN + '<p class="ver">גרסה ' + esc(C.version) + '</p>';
     document.getElementById('themeRow').onclick = function () { setTheme(theme() === 'light' ? 'dark' : 'light'); viewMe(m); };
     document.getElementById('outBtn').onclick = function () { sb.auth.signOut(); };
     var lb = document.getElementById('libBtn'); if (lb) lb.onclick = function () { go('dishes'); };
     var ml = document.getElementById('mlBtn'); if (ml) ml.onclick = function () { go('mlinks'); };
+    var sr = document.getElementById('setRow'); if (sr) sr.onclick = function () { go('settings'); };
+    var fb = document.getElementById('fbBtn'); if (fb) fb.onclick = function () { window.JEMS_SETTINGS.feedback({ screen: 'me' }); };
     var en = document.getElementById('editName'); if (en) { en.onclick = function () { state.editName = true; viewMe(m); }; return; }
     document.getElementById('saveName').onclick = function () {
       var v = document.getElementById('nameIn').value.trim(); if (!v) { toast('כתוב שם קודם'); return; }
@@ -314,7 +323,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function onSession(session) {
     // guest page of an invite link: no account needed, no app shell
     // all the scripts must be loaded first: the session can arrive before the last one runs
-    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT) { setTimeout(function () { onSession(session); }, 40); return; }
+    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT || !window.JEMS_SETTINGS) { setTimeout(function () { onSession(session); }, 40); return; }
     var gm = /^#m\/([A-Za-z0-9]+)/.exec(location.hash || '');
     if (gm) { window.JEMS_MYSTERY.guest(gm[1]); return; }
     if (!session) { booted = null; state.me = null; state.roles = []; renderEmail(); return; }
@@ -324,7 +333,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     loadMe(session.user).then(renderShell).catch(function () {
       // offline: use the last profile, roles and branches saved on this phone
       var c = A().loadMeta(session.user.id);
-      if (c) { state.me = c.me; state.roles = c.roles; state.branches = c.branches; state.general = c.general || {}; state.tasting = c.tasting || {}; state.mystery = c.mystery || {}; renderShell(); return; }
+      if (c) { state.me = c.me; state.roles = c.roles; state.branches = c.branches; state.general = c.general || {}; state.tasting = c.tasting || {}; state.mystery = c.mystery || {}; state.shortcuts = c.shortcuts || { list: [] }; renderShell(); return; }
       booted = null;
       h('<div class="login">' + brand() + '<div class="card">' + emptyBox('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ונסה שוב.', 'נסה שוב', 'retry') + '</div></div>');
       document.getElementById('retry').onclick = function () { onSession(session); };

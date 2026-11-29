@@ -1,4 +1,4 @@
-/* ביקור סניף · JEM'S · 2.0 · שלב 5ב: מרכז ייצוא, עריכה ומחיקה של ביקורת שמורה */
+/* ביקור סניף · JEM'S · 2.0 · שלב 5ב: מרכז ייצוא, עריכה ומחיקה של ביקורת שמורה. שלב 6א: קיצורי ייצוא, נמענים קבועים של הסניף, משוב */
 (function () {
   'use strict';
   var J = window.JEMS, A = window.JEMS_AUDIT, I = A._i, sb = J.sb, S = J.state, esc = J.esc, toast = J.toast;
@@ -22,7 +22,7 @@
     var sn = a.dept_snap || {};
     if (a.type === 'tasting') return sn.colors || (S.tasting && S.tasting.colors) || { green: 4, yellow: 3 };
     if (a.type === 'mystery') return sn.colors || (S.mystery && S.mystery.colors) || { green: 8, yellow: 6 };
-    return (S.general && S.general.colors) || { green: 8, yellow: 6 };
+    return I.rulesOf(a).colors; // full and quick: the rules saved with the audit
   }
   function toneOf(s, c) { if (s == null) return 'none'; return s >= c.green ? 'green' : s >= c.yellow ? 'yellow' : 'red'; }
 
@@ -136,7 +136,7 @@
       }
       if (rows.length > max) { c.fillStyle = '#b3a48c'; c.font = '500 30px ' + F; c.fillText('ועוד ' + (rows.length - max) + ' בדוח המלא', W - P, y0 + max * rh + 4); }
       c.fillStyle = '#7d6f5b'; c.font = '500 28px ' + F; c.textAlign = 'center';
-      c.fillText("JEM'S Beer Factory · ביקור סניף", W / 2, H - 48);
+      c.fillText("מערכת הביקורת של JEM'S", W / 2, H - 48);
       return new Promise(function (res2, rej) { cv.toBlob(function (b) { b ? res2(b) : rej(new Error('blob')); }, 'image/png'); });
     });
   }
@@ -181,6 +181,7 @@
     var now = new Date();
     pa.innerHTML = '<div class="phead"><img src="icons/logo-dark-ink.png" alt="JEM\'S"><div><b>דוח ' + esc(J.TYPE_NAMES[a.type] || '') + '</b><small>הופק ' + whenText(now) + ' · ' + esc(J.displayName()) + '</small></div></div>';
     pa.appendChild(cl);
+    var pf = document.createElement('p'); pf.className = 'pfoot'; pf.textContent = "מערכת הביקורת של JEM'S"; pa.appendChild(pf);
     var theme = document.documentElement.dataset.theme, oldTitle = document.title;
     document.documentElement.dataset.theme = 'light';
     document.title = title(a).replace(/ · /g, ' - ');
@@ -217,6 +218,40 @@
   function lastLabel(l) {
     if (!l || !WHAT[l.what] || !WHERE[l.where]) return '';
     return WHAT[l.what].n + ' · ' + (l.where === 'mail' && l.app ? MAIL_APPS[l.app] : WHERE[l.where].n);
+  }
+  // ---------- export shortcuts (stage 6a): set by the super admin in settings, shared by everyone ----------
+  function shortcuts(a) {
+    var l = ((S.shortcuts || {}).list) || [];
+    return l.filter(function (x) {
+      if (!x || !WHAT[x.what] || !WHERE[x.where] || WHAT[x.what].where.indexOf(x.where) < 0) return false;
+      if (x.where === 'share' && !navigator.share) return false;
+      return !x.types || !x.types.length || x.types.indexOf(a.type) >= 0;
+    });
+  }
+  function runShortcut(ctx, sc) {
+    if (sc.where === 'mail') {
+      var to = (sc.to || []).filter(Boolean);
+      if (!to.length || !sc.app) {
+        // no fixed recipients: open the mail sheet with this shortcut's addresses switched on
+        var l2 = rcpts(); (sc.to || []).forEach(function (e) { var ex = l2.find(function (r) { return r.e === e; }); if (ex) ex.on = true; else l2.push({ e: e, on: true }); }); setRcpts(l2);
+        if (ctx.a && sc.what === 'defects' && !ctx.defects) { loadDefects(ctx).then(function () { mailSheet(ctx, sc.what, defText(ctx)); }, function () { toast('הרשימה לא נטענה. נסה שוב.'); }); return; }
+        mailSheet(ctx, sc.what, sc.what === 'sum' ? sumText(ctx) : defText(ctx)); return;
+      }
+      var go = function () { J.closeSheet(); openMailApp(sc.app, to, ctx, sc.what, sc.what === 'sum' ? sumText(ctx) : defText(ctx)); };
+      if (sc.what === 'defects' && !ctx.defects) { loadDefects(ctx).then(go, function () { toast('הרשימה לא נטענה. נסה שוב.'); }); return; }
+      go(); return;
+    }
+    run(ctx, sc.what, sc.where, null);
+  }
+  function scButtons(a, cls) {
+    return shortcuts(a).map(function (x) {
+      return '<button class="btn btn-line xsc ' + (cls || '') + '" data-sc="' + esc(x.id) + '"><span>' + esc(x.e || '⚡') + ' ' + esc(x.name) + '</span><small>' + esc(WHAT[x.what].n + ' · ' + (x.where === 'mail' && x.app ? MAIL_APPS[x.app] || 'מייל' : WHERE[x.where].n)) + '</small></button>';
+    }).join('');
+  }
+  function bindSc(root, ctx) {
+    root.querySelectorAll('[data-sc]').forEach(function (b) {
+      b.onclick = function () { var sc = shortcuts(ctx.a).find(function (x) { return x.id === b.dataset.sc; }); if (sc) runShortcut(ctx, sc); };
+    });
   }
   function remember(ctx, what, where, app) { I.lsSet(lastKey(ctx.a), { what: what, where: where, app: app || null }); paintBar(); }
 
@@ -265,7 +300,9 @@
     var l = I.lsGet(lastKey(ctx.a), null), ll = lastLabel(l);
     var w = what && WHAT[what];
     J.sheet('<h3>📤 שיתוף וייצוא</h3>' +
-      (ll && !what ? '<button class="btn btn-primary xlast" id="xLast"><span>↻ כמו בפעם הקודמת</span><small>' + esc(ll) + '</small></button><div class="xsep"></div>' : '') +
+      (ll && !what ? '<button class="btn btn-primary xlast" id="xLast"><span>↻ כמו בפעם הקודמת</span><small>' + esc(ll) + '</small></button>' : '') +
+      (!what && shortcuts(ctx.a).length ? '<div class="lbl">⚡ קיצורים</div><div class="xscs">' + scButtons(ctx.a) + '</div>' : '') +
+      ((ll || shortcuts(ctx.a).length) && !what ? '<div class="xsep"></div>' : '') +
       '<div class="lbl">מה לשלוח?</div><div class="types xwhat">' + Object.keys(WHAT).map(function (k) {
         var x = WHAT[k];
         return '<button class="type' + (k === what ? ' on' : '') + '" data-what="' + k + '" aria-pressed="' + (k === what) + '"><span class="e">' + x.e + '</span><span class="t"><b>' + x.n + '</b><small>' + x.d + '</small></span></button>';
@@ -287,6 +324,7 @@
     });
     document.querySelectorAll('[data-where]').forEach(function (b) { b.onclick = function () { run(ctx, what, b.dataset.where); }; });
     var lb = $('xLast'); if (lb) lb.onclick = function () { run(ctx, l.what, l.where, l.app); };
+    var sh = $('sheet'); if (sh) bindSc(sh, ctx);
     if (what === 'card') showPrev(ctx);
   }
   function showPrev(ctx) {
@@ -296,10 +334,15 @@
   }
 
   function mailSheet(ctx, what, text) {
+    function fixed() {
+      var b = I.branch(ctx.a.branch_id), have = rcpts().map(function (r) { return r.e; });
+      return (((b && b.config) || {}).recipients || []).filter(function (r) { return r && r.email && have.indexOf(String(r.email).toLowerCase()) < 0; });
+    }
     function draw() {
-      var list = rcpts();
+      var list = rcpts(), fx = fixed();
       J.sheet('<h3>✉️ מייל</h3>' +
         '<div class="lbl">למי?</div>' +
+        (fx.length ? '<div class="chips" id="mlF">' + fx.map(function (r, i) { return '<button class="chip" data-fx="' + i + '">＋ ' + esc(r.name || '') + ' <span class="ltr">' + esc(r.email) + '</span></button>'; }).join('') + '</div><p class="muted small">נמענים קבועים של הסניף. לחיצה מוסיפה.</p>' : '') +
         (list.length ? '<div class="chips" id="mlR">' + list.map(function (r, i) {
           return '<span class="rchip' + (r.on ? ' on' : '') + '"><button class="chip' + (r.on ? ' on' : '') + '" data-r="' + i + '" aria-pressed="' + !!r.on + '"><span class="ltr">' + esc(r.e) + '</span></button><button class="rdel" data-rd="' + i + '" aria-label="הסר את ' + esc(r.e) + '">✕</button></span>';
         }).join('') + '</div>' : '<p class="muted small">עוד אין נמענים שמורים. הוסף כתובת אחת או יותר, והיא תישמר לפעם הבאה.</p>') +
@@ -308,6 +351,7 @@
           return '<button class="btn btn-line" data-app="' + k + '"><b>' + MAIL_APPS[k] + '</b></button>';
         }).join('') + '<button class="btn btn-line" data-app="copy"><span>📋</span> <b>העתקה בלבד</b></button></div>' +
         '<button class="btn btn-ghost" id="mlBack">חזרה</button>');
+      document.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { var r = fx[Number(b.dataset.fx)], l2 = rcpts(); l2.push({ e: String(r.email).toLowerCase(), on: true }); setRcpts(l2); draw(); }; });
       document.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { var l2 = rcpts(); l2[b.dataset.r].on = !l2[b.dataset.r].on; setRcpts(l2); draw(); }; });
       document.querySelectorAll('[data-rd]').forEach(function (b) { b.onclick = function () { var l2 = rcpts(); l2.splice(Number(b.dataset.rd), 1); setRcpts(l2); draw(); }; });
       var inp = $('mlIn');
@@ -383,7 +427,7 @@
     el.innerHTML = (pend ? '<div class="notice xpend"><b>✏️ יש כאן עריכה שעוד לא נשמרה</b><p class="small muted">מה שמוצג כולל את השינויים. הם יישלחו רק אחרי "סיים ושמור".</p>' +
         '<div class="row2"><button class="btn btn-sm" id="xCont">המשך עריכה</button><button class="btn btn-sm btn-line" id="xCancel">בטל שינויים</button></div></div>' : '') +
       '<div class="stack xbar"><button class="btn btn-primary" id="xOpen">📤 שיתוף וייצוא</button>' +
-      (ll ? '<button class="btn btn-line xlast" id="xLastB"><span>↻ כמו בפעם הקודמת</span><small>' + esc(ll) + '</small></button>' : '') + '</div>' +
+      (ll ? '<button class="btn btn-line xlast" id="xLastB"><span>↻ כמו בפעם הקודמת</span><small>' + esc(ll) + '</small></button>' : '') + scButtons(a, 'xscb') + '</div>' +
       (ce && !pend ? '<div class="row2 xact"><button class="btn btn-line" id="xEdit">✏️ עריכה</button><button class="btn btn-line xdanger" id="xDel">🗑️ מחיקה</button></div>' : '');
     $('xOpen').onclick = function () { openSheet(ctx, null); };
     var lb = $('xLastB'); if (lb) lb.onclick = function () { run(ctx, l.what, l.where, l.app); };
@@ -391,6 +435,7 @@
     var db = $('xDel'); if (db) db.onclick = function () { askDelete(a); };
     var cb = $('xCont'); if (cb) cb.onclick = function () { J.go('audit', a.id); };
     var xc = $('xCancel'); if (xc) xc.onclick = function () { cancelEdit(a); };
+    bindSc(el, ctx);
     paintFoot();
   }
   function paintFoot() {
@@ -402,7 +447,10 @@
       else if (canEdit(a)) h += '<p class="muted small center">אפשר לערוך ולמחוק עד ' + whenText(windowEnd(a)) + '. אחר כך רק מנהל-על.</p>';
       else h += '<p class="muted small center">צפייה בלבד. עריכה ומחיקה אפשריות 24 שעות מהסיום, ואחר כך רק למנהל-על.</p>';
     }
+    if (window.JEMS_SETTINGS) h += '<div class="center"><button class="btn btn-ghost btn-sm" id="xFb">💬 משוב על הדוח</button></div>';
+    h += '<p class="sig-r">מערכת הביקורת של JEM\'S</p>';
     el.innerHTML = h;
+    var fb = $('xFb'); if (fb) fb.onclick = function () { window.JEMS_SETTINGS.feedback({ audit_id: a.id, screen: 'report' }); };
   }
   function mount(m, a, opt) {
     var same = CUR && CUR.a.id === a.id;
@@ -417,8 +465,8 @@
   }
 
   window.JEMS_EXPORT = {
-    mount: mount, canEdit: canEdit, open: function () { if (CUR) openSheet(CUR, null); },
+    mount: mount, canEdit: canEdit, WHAT: WHAT, WHERE: WHERE, MAIL_APPS: MAIL_APPS, open: function () { if (CUR) openSheet(CUR, null); },
     // exposed for tests
-    _defText: defText, _cardRows: cardRows, _renderCard: renderCard, _mailUrl: mailUrl, _sumText: sumText
+    _defText: defText, _cardRows: cardRows, _renderCard: renderCard, _mailUrl: mailUrl, _sumText: sumText, _shortcuts: shortcuts
   };
 })();

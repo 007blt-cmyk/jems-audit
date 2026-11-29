@@ -601,3 +601,56 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 }
 .xlast { flex-direction: column; gap: 0; line-height: 1.25; padding-top: 8px; padding-bottom: 8px; }
 .xlast small { font-weight: 500; font-size: 13px; opacity: .8; }
+
+/* ---------- stage 6a: settings, users, feedback, signature ---------- */
+.slist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); text-align: right; width: 100%; }
+.srow:active { border-color: var(--gold); }
+.srow .e { font-size: 24px; width: 32px; text-align: center; flex: none; }
+.srow .t { flex: 1; min-width: 0; }
+.srow .t b { display: block; font-size: 16px; }
+.srow .t small { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srow .go { color: var(--gold); font-weight: 700; }
+.nb { min-width: 26px; height: 26px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--amber); color: var(--on-gold); font-size: 13px; font-weight: 800; }
+.icon-btn { position: relative; }
+.nbadge { position: absolute; top: 2px; inset-inline-start: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--amber); color: var(--on-gold); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; pointer-events: none; }
+.notice.soon { margin-top: 18px; }
+.notice.soon p { margin: 4px 0 0; }
+.sig { text-align: center; color: var(--muted); font-size: 13px; margin: 22px 0 0; letter-spacing: .2px; }
+.ver { text-align: center; color: var(--faint); font-size: 12px; margin: 4px 0 0; }
+.sig-r { text-align: center; color: var(--faint); font-size: 12px; margin: 14px 0 0; }
+.ucard .t small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.ucard.off { opacity: .6; }
+.ucard .row2 { margin: 0; }
+.rpick { margin-bottom: 16px; gap: 8px; }
+.rpick .type { min-height: 58px; padding: 10px 14px; text-align: right; }
+.rpick .type .t b { font-size: 16px; }
+.rpick .type .t small { font-size: 13px; }
+.rpick .ck { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--line); display: grid; place-items: center; color: var(--on-gold); font-weight: 900; flex: none; }
+.rpick .type.on .ck { background: var(--gold); border-color: var(--gold); }
+.msgprev { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.55; margin-bottom: 14px; overflow-wrap: anywhere; }
+.rcl { display: grid; gap: 8px; margin-bottom: 10px; }
+.rcr { display: grid; grid-template-columns: 1fr 1.4fr 44px; gap: 6px; align-items: center; }
+.rcr .input { min-width: 0; }
+.rchip > .chip:not(button) { display: inline-flex; align-items: center; }
+.gen2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.legend { display: grid; gap: 4px; font-size: 14px; font-weight: 600; margin: -4px 0 16px; }
+.input.num { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+.okc { color: var(--ok); }
+.sticky-save { position: sticky; bottom: calc(var(--nav-h) + var(--safe-b) + 8px); z-index: 2; margin-top: 18px; }
+.sticky-save .btn { box-shadow: var(--shadow); }
+.emo .chip { min-width: 48px; padding: 0 10px; font-size: 20px; }
+.fbph { margin-bottom: 8px; }
+.fbpick { display: inline-flex; align-items: center; cursor: pointer; }
+.fbprev { display: flex; align-items: center; gap: 10px; }
+.fbprev img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.fbtext { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fbimg { width: 100%; max-height: 260px; min-height: 80px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); overflow: hidden; padding: 0; }
+.fbimg img { width: 100%; max-height: 260px; object-fit: contain; display: block; }
+.fbcard .row2 { margin: 0; }
+.xscs { display: grid; gap: 8px; }
+.xsc { flex-direction: column; gap: 0; line-height: 1.25; padding-top: 8px; padding-bottom: 8px; }
+.xsc small { font-weight: 500; font-size: 13px; color: var(--muted); }
+@media print { #printArea .pfoot { text-align: center; color: #6e5b42; font-size: 10pt; margin-top: 18px; border-top: 1px solid #e6dac6; padding-top: 8px; } }
+#printArea .pfoot { display: none; }
+@media print { #printArea .pfoot { display: block; } }

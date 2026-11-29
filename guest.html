@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JEM'S · הזמנה אישית</title>
+<meta name="robots" content="noindex">
+<!-- the WhatsApp card of an invite link: neutral, no word about an audit -->
+<meta name="description" content="הזמנה אישית מ-JEM'S Beer Factory">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JEM'S Beer Factory">
+<meta property="og:title" content="JEM'S · הזמנה אישית">
+<meta property="og:description" content="הזמנה אישית מ-JEM'S Beer Factory. פתח את הקישור לפרטים.">
+<meta property="og:image" content="https://007blt-cmyk.github.io/jems-audit/icons/og-guest.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JEM'S Beer Factory">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<style>
+  html, body { margin: 0; height: 100%; background: #16120d; color: #f5ecdd; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  @media (prefers-color-scheme: light) { html, body { background: #f8f3ea; color: #24190d; } }
+  .w { min-height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { color: #e0b45c; font-weight: 700; }
+</style>
+<script>
+  // guest.html?t=<token> goes on to the guest form at #m/<token>
+  (function () {
+    var t = null;
+    try { t = new URLSearchParams(location.search).get('t'); } catch (e) {}
+    if (!t) { var m = /[#&?]t=([A-Za-z0-9]+)/.exec(location.href); if (m) t = m[1]; }
+    if (t && /^[A-Za-z0-9]+$/.test(t)) location.replace('./#m/' + t);
+    else document.addEventListener('DOMContentLoaded', function () { document.getElementById('msg').textContent = 'הקישור לא שלם. בקש מי ששלח אותו לשלוח שוב.'; });
+  })();
+</script>
+</head>
+<body>
+<div class="w"><p id="msg">פותח…<br><noscript>כדי לפתוח את הטופס צריך להפעיל JavaScript בדפדפן.</noscript></p></div>
+</body>
+</html>
