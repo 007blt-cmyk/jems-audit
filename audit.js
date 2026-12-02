@@ -192,11 +192,11 @@
   function buildSnap(b, type) {
     var cfg = (b && b.config) || {};
     var depts = (cfg.depts || []).filter(function (d) {
-      if (d.tasting) return false; // dish tastings come in stage 3
+      if (d.tasting || d.hidden) return false; // dish tastings come in stage 3; hidden departments are skipped
       if (d.monthly && type !== 'full') return false;
       return true;
     }).map(function (d) {
-      var items = (d.items || []).filter(function (i) { return type !== 'quick' || (i.quick != null ? i.quick : i.critical); });
+      var items = (d.items || []).filter(function (i) { return !i.hidden && (type !== 'quick' || (i.quick != null ? i.quick : i.critical)); });
       return { id: d.id, name: d.name, icon: d.icon, weight: d.weight, cat: d.cat, monthly: !!d.monthly, items: clone(items) };
     }).filter(function (d) { return d.items.length; });
     return { config_version: gen().config_version || 1, legacy_branch: cfg.legacy_id || null, rules: clone(curRules()), depts: depts };

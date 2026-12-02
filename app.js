@@ -323,7 +323,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function onSession(session) {
     // guest page of an invite link: no account needed, no app shell
     // all the scripts must be loaded first: the session can arrive before the last one runs
-    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT || !window.JEMS_SETTINGS) { setTimeout(function () { onSession(session); }, 40); return; }
+    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT || !window.JEMS_SETTINGS || !window.JEMS_SETTINGS2) { setTimeout(function () { onSession(session); }, 40); return; }
     var gm = /^#m\/([A-Za-z0-9]+)/.exec(location.hash || '');
     if (gm) { window.JEMS_MYSTERY.guest(gm[1]); return; }
     if (!session) { booted = null; state.me = null; state.roles = []; renderEmail(); return; }

@@ -654,3 +654,13 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 @media print { #printArea .pfoot { text-align: center; color: #6e5b42; font-size: 10pt; margin-top: 18px; border-top: 1px solid #e6dac6; padding-top: 8px; } }
 #printArea .pfoot { display: none; }
 @media print { #printArea .pfoot { display: block; } }
+
+/* stage 6b: department and template editors */
+.dcard.off, .icard.off { opacity: .55; }
+.dcard .dmain { display: flex; align-items: center; gap: 10px; width: 100%; text-align: right; padding: 4px 0; min-height: 48px; }
+.dcard .dmain .t { flex: 1; min-width: 0; }
+.dcard .dmain .t b { display: block; }
+.dcard .dmain .t small { display: block; color: var(--muted); }
+.icard textarea { width: 100%; }
+.icard .chips { flex-wrap: wrap; }
+.row2 .btn-sm:disabled { opacity: .35; }

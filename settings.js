@@ -82,14 +82,23 @@
       row('goGen', '🎨', 'הגדרות כלליות', 'ירוק מ-' + c.green + ' · צהוב מ-' + c.yellow + ' · תקרה ' + (g.critical_cap != null ? g.critical_cap : 5.9) + ' · כיסוי ' + (g.min_coverage != null ? g.min_coverage : 50) + '%') +
       row('goSc', '⚡', 'קיצורי ייצוא', sc ? sc + ' קיצורים' : 'עוד אין') + '</div>' +
       '<h3 class="sec">תוכן הביקורת</h3><div class="slist">' +
+      row('goDp', '🧱', 'מחלקות וסעיפים', 'לכל סניף: סעיפים, קריטי, בזק וטמפרטורות') +
+      row('goMt', '🕵️', 'תבנית לקוח סמוי', 'שלבים, סעיפים, שאלות בירה וספי צבע') +
+      row('goTt', '🧪', 'בדיקת מנות', 'קריטריונים וספי צבע') +
       row('goLib', '🍽️', 'ספריית מנות', 'מנות, מחירים ובדיקות קבועות') +
       row('goMl', '🕵️', 'קישורי לקוח סמוי', 'קישור הזמנה למבקר מבחוץ') + '</div>' +
-      '<div class="notice soon"><b>🛠️ בשלב הבא (6ב)</b><p class="small muted">מחלקות וסעיפים לכל סניף, תבנית הלקוח הסמוי ושאלות הבירה, קריטריוני בדיקת המנות, וגיבוי מלא של הנתונים.</p></div>';
+      '<h3 class="sec">נתונים</h3><div class="slist">' +
+      row('goBk', '💾', 'גיבוי נתונים', 'הורדת קובץ עם כל המידע') + '</div>';
     $('goUsers').onclick = function () { J.go('users'); };
     $('goFb').onclick = function () { J.go('feedback'); };
     $('goBr').onclick = function () { J.go('branches'); };
     $('goGen').onclick = function () { J.go('general'); };
     $('goSc').onclick = function () { J.go('shortcuts'); };
+    var S2 = window.JEMS_SETTINGS2;
+    $('goDp').onclick = function () { S2.reset(); J.go('depts'); };
+    $('goMt').onclick = function () { S2.reset(); J.go('mtpl'); };
+    $('goTt').onclick = function () { S2.reset(); J.go('ttpl'); };
+    $('goBk').onclick = function () { J.go('backup'); };
     $('goLib').onclick = function () { J.go('dishes'); };
     $('goMl').onclick = function () { J.go('mlinks'); };
     countFeedback().then(function (n) { var el = $('goFb'); if (!el || !n) return; var nb = el.querySelector('.nb'); if (!nb) { nb = document.createElement('span'); nb.className = 'nb'; el.insertBefore(nb, el.querySelector('.go')); } nb.textContent = n; });
@@ -307,15 +316,16 @@
   function viewBranches(m, id) {
     if (!guard(m)) return;
     if (id) { branchForm(m, id); return; }
-    m.innerHTML = head('סניפים', 'שם, משמרות, יעד ונמענים') + '<div class="list" id="bList">' + S.branches.map(function (b) {
+    m.innerHTML = head('סניפים', 'שם, משמרות, יעד ונמענים', '<button class="btn btn-sm" id="bNew">＋ סניף</button>') + '<div class="list" id="bList">' + S.branches.map(function (b) {
       var c = b.config || {};
       return '<button class="item tap" data-b="' + b.id + '"><div class="t"><b>' + esc(b.name) + ' <span class="pill">' + (b.ownership === 'franchise' ? 'זיכיון' : 'חברה') + '</span></b>' +
         '<small>משמרות: ' + esc((c.shifts || []).join(', ') || 'אין') + '</small>' +
         '<small id="bt-' + b.id + '">יעד: ' + (c.target != null ? c.target + ' ביקורות בחודש' : 'לא הוגדר') + '</small>' +
         '<small>נמענים קבועים: ' + ((c.recipients || []).filter(function (r) { return r.email; }).length || 'אין') + '</small></div><span class="go" aria-hidden="true">←</span></button>';
     }).join('') + '</div>' +
-      '<p class="muted small">היעד סופר ביקורות מלאות ובזק. מחלקות וסעיפים, והוספת סניף חדש: בשלב 6ב.</p>';
+      '<p class="muted small">היעד סופר ביקורות מלאות ובזק. מחלקות וסעיפים נערכים ב⚙️ ואז "מחלקות וסעיפים".</p>';
     bindBack();
+    $('bNew').onclick = function () { window.JEMS_SETTINGS2.addBranch(); };
     m.querySelectorAll('[data-b]').forEach(function (b) { b.onclick = function () { J.go('branches', b.dataset.b); }; });
     monthCounts().then(function (c) {
       if (!c) return;
@@ -347,8 +357,10 @@
             '<button class="icon-btn" data-rx="' + i + '" aria-label="הסר נמען ' + (i + 1) + '">✕</button></div>';
         }).join('') + '</div>' +
         '<button class="btn btn-line btn-sm" id="bRcAdd">＋ נמען</button>' +
+        '<button class="btn btn-line" id="bDp">🧱 מחלקות וסעיפים של הסניף</button>' +
         '<div class="stack sticky-save"><button class="btn btn-primary" id="bSave">💾 שמור</button></div>';
       bindBack('branches');
+      $('bDp').onclick = function () { window.JEMS_SETTINGS2.reset(); J.go('depts', b.id); };
       m.querySelectorAll('[data-o]').forEach(function (x) { x.onclick = function () { keep(); st.own = x.dataset.o; draw(); }; });
       m.querySelectorAll('[data-sd]').forEach(function (x) { x.onclick = function () { keep(); st.shifts.splice(Number(x.dataset.sd), 1); draw(); }; });
       m.querySelectorAll('[data-rx]').forEach(function (x) { x.onclick = function () { keep(); st.rc.splice(Number(x.dataset.rx), 1); draw(); }; });
@@ -401,7 +413,7 @@
       '<h3 class="sec">ציון</h3>' +
       '<label class="field"><span>תקרה בכשל קריטי</span><input class="input num" id="gCap" type="number" inputmode="decimal" step="0.1" min="1" max="10" value="' + (g.critical_cap != null ? g.critical_cap : 5.9) + '"><div class="hint">מחלקה עם סעיף קריטי לא תקין לא תעלה מעל המספר הזה.</div></label>' +
       '<label class="field"><span>כיסוי מינימלי, באחוזים</span><input class="input num" id="gCov" type="number" inputmode="numeric" step="5" min="0" max="100" value="' + (g.min_coverage != null ? g.min_coverage : 50) + '"><div class="hint">מחלקה שנבדקה פחות מזה לא נכנסת לציון. ביקורת שנבדקה פחות מזה מסומנת "לא מייצגת".</div></label>' +
-      '<p class="muted small">ללקוח סמוי ולבדיקת מנות יש ספי צבע משלהם. עריכה שלהם בשלב 6ב.</p>' +
+      '<p class="muted small">ללקוח סמוי ולבדיקת מנות יש ספי צבע משלהם. עורכים אותם ב⚙️ בתבנית שלהם.</p>' +
       '<div class="stack sticky-save"><button class="btn btn-primary" id="gSave">💾 שמור</button></div>';
     bindBack();
     function vals() { return { g: Number($('gG').value), y: Number($('gY').value), cap: Number($('gCap').value), cov: Number($('gCov').value) }; }
@@ -527,7 +539,7 @@
   // ======================================================================
   // feedback: everyone sends, the super admin reads
   // ======================================================================
-  var SCREENS = { home: 'בית', trends: 'מגמות', history: 'היסטוריה', me: 'אני', audit: 'טופס ביקורת', report: 'דוח', defects: 'ליקויים', dishes: 'ספריית מנות', mlinks: 'קישורי לקוח סמוי', settings: 'הגדרות', users: 'משתמשים', branches: 'סניפים', general: 'הגדרות כלליות', shortcuts: 'קיצורי ייצוא', feedback: 'משוב' };
+  var SCREENS = { home: 'בית', trends: 'מגמות', history: 'היסטוריה', me: 'אני', audit: 'טופס ביקורת', report: 'דוח', defects: 'ליקויים', dishes: 'ספריית מנות', mlinks: 'קישורי לקוח סמוי', settings: 'הגדרות', users: 'משתמשים', branches: 'סניפים', general: 'הגדרות כלליות', shortcuts: 'קיצורי ייצוא', feedback: 'משוב', depts: 'מחלקות וסעיפים', mtpl: 'תבנית לקוח סמוי', ttpl: 'בדיקת מנות', backup: 'גיבוי' };
   function feedback(opt) {
     opt = opt || {};
     var screen = opt.screen || S.tab || 'me', file = null;
