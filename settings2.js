@@ -30,6 +30,13 @@
     });
   }
   function ordered(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return false; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; return true; }
+  function askLeave(onSave, onLeave) {
+    J.sheet('<h3>יש שינויים שלא נשמרו</h3><p class="muted small">אם תצא עכשיו, השינויים במסך הזה לא יישמרו.</p>' +
+      '<div class="stack"><button class="btn btn-primary" id="lvSave">💾 שמור</button><button class="btn btn-line" id="lvGo">צא בלי לשמור</button><button class="btn btn-ghost" id="lvStay">המשך לערוך</button></div>');
+    $('lvSave').onclick = function () { J.closeSheet(); onSave(); };
+    $('lvGo').onclick = function () { J.closeSheet(); onLeave(); };
+    $('lvStay').onclick = J.closeSheet;
+  }
   function bn(id) { var b = S.branches.find(function (x) { return x.id === id; }); return b || null; }
 
   // ======================================================================
@@ -73,16 +80,16 @@
   var EMO = ['🏠', '📋', '🍺', '🍳', '🎫', '🧽', '🏃', '🎉', '🚻', '📦', '📅', '🛎️', '🗄️', '🔥', '❄️', '🧴'];
   var D = null; // { bid, depts }
   function load(bid) { var b = bn(bid); if (!b) return false; D = { bid: bid, depts: clone((b.config || {}).depts || []) }; return true; }
-  function persist(btn, done) {
-    if (offline()) return;
+  function persist(btn, done, fail) {
+    if (offline()) { if (fail) fail(); return; }
     busy(btn, true);
     sb.rpc('admin_set_branch_depts', { p_id: D.bid, p_depts: D.depts }).then(function (r) {
       busy(btn, false);
-      if (r.error) { toast(errText(r.error)); return; }
+      if (r.error) { toast(errText(r.error)); if (fail) fail(); return; }
       var b = bn(D.bid); if (b) b.config = Object.assign({}, b.config, { depts: clone(D.depts) });
       S.general = Object.assign({}, S.general, { config_version: (Number((S.general || {}).config_version) || 1) + 1 });
       saveMeta(); done();
-    }, function (er) { busy(btn, false); toast(errText(er)); });
+    }, function (er) { busy(btn, false); toast(errText(er)); if (fail) fail(); });
   }
   function visItems(d) { return (d.items || []).filter(function (i) { return !i.hidden; }); }
 
@@ -98,8 +105,9 @@
       return;
     }
     var bid = param.split('~')[0];
-    if (!D || D.bid !== bid) { if (!load(bid)) { J.go('depts'); return; } }
+    if (!load(bid)) { J.go('depts'); return; }
     var b = bn(bid);
+    function back() { load(bid); }
     m.innerHTML = head(esc(b.name), 'מחלקות וסעיפים', '<button class="btn btn-sm" id="dNew">＋ מחלקה</button>') +
       '<div class="notice"><p class="small">כל שינוי נשמר מיד ונכנס לביקורות חדשות. סעיף שמוחקים מוסתר ולא נמחק, כך שהיסטוריה לא נפגעת.</p></div>' +
       '<div class="list" id="dList">' + D.depts.map(function (d, i) {
@@ -113,12 +121,12 @@
     bindBack(function () { J.go('depts'); });
     $('dNew').onclick = function () {
       D.depts.push({ id: uid('d'), cat: 'service', icon: '📌', name: 'מחלקה חדשה', items: [], weight: 1, monthly: false, tasting: false });
-      persist(null, function () { J.go('depts', bid + '~' + (D.depts.length - 1)); });
+      persist(null, function () { J.go('depts', bid + '~' + (D.depts.length - 1)); }, back);
     };
     m.querySelectorAll('[data-e]').forEach(function (x) { x.onclick = function () { J.go('depts', bid + '~' + x.dataset.e); }; });
-    m.querySelectorAll('[data-up]').forEach(function (x) { x.onclick = function () { var i = Number(x.dataset.up); if (ordered(D.depts, i, -1)) persist(x, function () { viewDepts(m, bid); }); }; });
-    m.querySelectorAll('[data-dn]').forEach(function (x) { x.onclick = function () { var i = Number(x.dataset.dn); if (ordered(D.depts, i, 1)) persist(x, function () { viewDepts(m, bid); }); }; });
-    m.querySelectorAll('[data-hd]').forEach(function (x) { x.onclick = function () { var d = D.depts[Number(x.dataset.hd)]; d.hidden = !d.hidden; persist(x, function () { viewDepts(m, bid); toast(d.hidden ? 'המחלקה הוסתרה' : 'המחלקה חזרה'); }); }; });
+    m.querySelectorAll('[data-up]').forEach(function (x) { x.onclick = function () { var i = Number(x.dataset.up); if (ordered(D.depts, i, -1)) persist(x, function () { viewDepts(m, bid); }, back); }; });
+    m.querySelectorAll('[data-dn]').forEach(function (x) { x.onclick = function () { var i = Number(x.dataset.dn); if (ordered(D.depts, i, 1)) persist(x, function () { viewDepts(m, bid); }, back); }; });
+    m.querySelectorAll('[data-hd]').forEach(function (x) { x.onclick = function () { var d = D.depts[Number(x.dataset.hd)]; d.hidden = !d.hidden; persist(x, function () { viewDepts(m, bid); toast(d.hidden ? 'המחלקה הוסתרה' : 'המחלקה חזרה'); }, back); }; });
     $('dCopy').onclick = function () {
       var src = null;
       function draw() {
@@ -130,7 +138,7 @@
         $('cpGo').onclick = function () {
           var s = bn(src); if (!s) return;
           D.depts = clone((s.config || {}).depts || []);
-          persist(this, function () { J.closeSheet(); toast('הועתק מ' + s.name); viewDepts(m, bid); });
+          persist(this, function () { J.closeSheet(); toast('הועתק מ' + s.name); viewDepts(m, bid); }, back);
         };
       }
       draw();
@@ -142,7 +150,7 @@
     if (!D || D.bid !== bid) load(bid);
     var d = D && D.depts[idx];
     if (!d) { J.go('depts', bid); return; }
-    var b = bn(bid);
+    var b = bn(bid), orig = JSON.stringify(d);
     function keep() {
       var n = $('eName'); if (n) d.name = n.value.trim() || d.name;
       var ic = $('eIcon'); if (ic) d.icon = ic.value.trim();
@@ -174,7 +182,11 @@
         }).join('') + '</div>' +
         '<button class="btn btn-line" id="iNew">＋ סעיף</button>' +
         '<div class="stack sticky-save"><button class="btn btn-primary" id="eSave">💾 שמור</button></div>';
-      bindBack(function () { keep(); J.go('depts', bid); });
+      bindBack(function () {
+        keep();
+        if (JSON.stringify(d) === orig) { J.go('depts', bid); return; }
+        askLeave(function () { $('eSave').click(); }, function () { J.go('depts', bid); });
+      });
       m.querySelectorAll('[data-em]').forEach(function (x) { x.onclick = function () { $('eIcon').value = x.dataset.em; }; });
       m.querySelectorAll('[data-c]').forEach(function (x) { x.onclick = function () { keep(); d.cat = x.dataset.c; draw(); }; });
       m.querySelectorAll('[data-mo]').forEach(function (x) { x.onclick = function () { keep(); d.monthly = x.dataset.mo === '1'; draw(); }; });
@@ -213,13 +225,14 @@
     }, function () { busy(btn, false); toast('השמירה לא הצליחה. נסה שוב.'); });
   }
   var KINDS = { yn: 'כן או לא', r5: 'דירוג 1 עד 5', beerq: 'שאלת הבירה' };
-  var MT = null; // working copy of settings.mystery
+  var MT = null, MT0 = ''; // working copy of settings.mystery, and its state when opened
 
   function viewMtpl(m, param) {
     if (!guard(m)) return;
     if (!MT) MT = clone(S.mystery || {});
     MT.stages = MT.stages || []; MT.food_criteria = MT.food_criteria || []; MT.beer_questions = MT.beer_questions || [];
     MT.colors = MT.colors || { green: 8, yellow: 6 };
+    if (!MT0) MT0 = JSON.stringify(MT);
     if (param && param.indexOf('s') === 0) { stageEdit(m, Number(param.slice(1))); return; }
     function keep() {
       var g = $('mG'), y = $('mY'); if (g && y) MT.colors = { green: Number(g.value), yellow: Number(y.value) };
@@ -246,7 +259,12 @@
       }).join('') + '</div><button class="btn btn-line btn-sm" id="bNew">＋ שאלה</button>' +
       '<p class="muted small">זמני הביקור (כניסה, פנייה, הזמנה…) והפערים ביניהם קבועים כרגע.</p>' +
       '<div class="stack sticky-save"><button class="btn btn-primary" id="mSave">💾 שמור</button></div>';
-    bindBack(function () { MT = null; J.go('settings'); });
+    function leave() { MT = null; MT0 = ''; J.go('settings'); }
+    bindBack(function () {
+      keep();
+      if (JSON.stringify(MT) === MT0) { leave(); return; }
+      askLeave(function () { $('mSave').click(); }, leave);
+    });
     function rerender() { viewMtpl(m, 'r'); }
     m.querySelectorAll('[data-s]').forEach(function (x) { x.onclick = function () { keep(); J.go('mtpl', 's' + x.dataset.s); }; });
     m.querySelectorAll('[data-su]').forEach(function (x) { x.onclick = function () { keep(); ordered(MT.stages, Number(x.dataset.su), -1); rerender(); }; });
@@ -271,7 +289,7 @@
       if (MT.beer_questions.some(function (x) { return !String(x.q).trim(); })) { toast('יש שאלת בירה בלי טקסט'); return; }
       MT.food_criteria.forEach(function (x) { x.label = x.label.trim(); });
       MT.beer_questions.forEach(function (x) { x.q = x.q.trim(); x.key = String(x.key || '').trim(); });
-      saveSetting('mystery', clone(MT), this, function () { MT = null; toast('נשמר. נכנס לביקורים חדשים.'); J.go('settings'); });
+      saveSetting('mystery', clone(MT), this, function () { MT = null; MT0 = ''; toast('נשמר. נכנס לביקורים חדשים.'); J.go('settings'); });
     };
   }
 
@@ -319,11 +337,12 @@
   // ======================================================================
   // tasting criteria
   // ======================================================================
-  var TT = null;
+  var TT = null, TT0 = '';
   function viewTtpl(m) {
     if (!guard(m)) return;
     if (!TT) TT = clone(S.tasting || {});
     TT.criteria = TT.criteria || []; TT.colors = TT.colors || { green: 4, yellow: 3 };
+    if (!TT0) TT0 = JSON.stringify(TT);
     function keep() {
       m.querySelectorAll('[data-c]').forEach(function (x) { TT.criteria[Number(x.dataset.c)].label = x.value; });
       var g = $('tG'), y = $('tY'); if (g && y) TT.colors = { green: Number(g.value), yellow: Number(y.value) };
@@ -339,7 +358,12 @@
         '<h3 class="sec">ספי צבע, בסולם 1 עד 5</h3><div class="gen2"><label class="field"><span>🟢 ירוק מ-</span><input class="input num" id="tG" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="' + TT.colors.green + '"></label>' +
         '<label class="field"><span>🟡 צהוב מ-</span><input class="input num" id="tY" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="' + TT.colors.yellow + '"></label></div>' +
         '<div class="stack sticky-save"><button class="btn btn-primary" id="tSave">💾 שמור</button></div>';
-      bindBack(function () { TT = null; J.go('settings'); });
+      function leave() { TT = null; TT0 = ''; J.go('settings'); }
+      bindBack(function () {
+        keep();
+        if (JSON.stringify(TT) === TT0) { leave(); return; }
+        askLeave(function () { $('tSave').click(); }, leave);
+      });
       m.querySelectorAll('[data-u]').forEach(function (x) { x.onclick = function () { keep(); ordered(TT.criteria, Number(x.dataset.u), -1); draw(); }; });
       m.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { keep(); ordered(TT.criteria, Number(x.dataset.d), 1); draw(); }; });
       m.querySelectorAll('[data-x]').forEach(function (x) { x.onclick = function () { keep(); if (TT.criteria.length <= 1) { toast('צריך לפחות קריטריון אחד.'); return; } TT.criteria.splice(Number(x.dataset.x), 1); draw(); }; });
@@ -350,7 +374,7 @@
         if (!(c.green > c.yellow && c.yellow >= 1 && c.green <= 5)) { toast('הירוק צריך להיות גבוה מהצהוב, בין 1 ל-5'); return; }
         if (TT.criteria.some(function (x) { return !String(x.label).trim(); })) { toast('יש קריטריון בלי שם'); return; }
         TT.criteria.forEach(function (x) { x.label = x.label.trim(); });
-        saveSetting('tasting', clone(TT), this, function () { TT = null; toast('נשמר. נכנס לבדיקות חדשות.'); J.go('settings'); });
+        saveSetting('tasting', clone(TT), this, function () { TT = null; TT0 = ''; toast('נשמר. נכנס לבדיקות חדשות.'); J.go('settings'); });
       };
     }
     draw();
@@ -406,5 +430,5 @@
   A.views.mtpl = function (m, p) { viewMtpl(m, p); };
   A.views.ttpl = viewTtpl;
   A.views.backup = viewBackup;
-  window.JEMS_SETTINGS2 = { addBranch: addBranch, reset: function () { MT = null; TT = null; D = null; } };
+  window.JEMS_SETTINGS2 = { addBranch: addBranch, reset: function () { MT = null; MT0 = ''; TT = null; TT0 = ''; D = null; } };
 })();
