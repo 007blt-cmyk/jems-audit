@@ -86,7 +86,8 @@
       row('goMt', '🕵️', 'תבנית לקוח סמוי', 'שלבים, סעיפים, שאלות בירה וספי צבע') +
       row('goTt', '🧪', 'בדיקת מנות', 'קריטריונים וספי צבע') +
       row('goLib', '🍽️', 'ספריית מנות', 'מנות, מחירים ובדיקות קבועות') +
-      row('goMl', '🕵️', 'קישורי לקוח סמוי', 'קישור הזמנה למבקר מבחוץ') + '</div>' +
+      row('goMl', '🕵️', 'קישורי לקוח סמוי', 'קישור הזמנה למבקר מבחוץ') +
+      row('goTree', '🌳', 'עץ המערכת', 'כל המבנה במקום אחד, עם משוב לפי סעיף') + '</div>' +
       '<h3 class="sec">נתונים</h3><div class="slist">' +
       row('goBk', '💾', 'גיבוי נתונים', 'הורדת קובץ עם כל המידע') + '</div>';
     $('goUsers').onclick = function () { J.go('users'); };
@@ -101,6 +102,7 @@
     $('goBk').onclick = function () { J.go('backup'); };
     $('goLib').onclick = function () { J.go('dishes'); };
     $('goMl').onclick = function () { J.go('mlinks'); };
+    $('goTree').onclick = function () { J.go('tree'); };
     countFeedback().then(function (n) { var el = $('goFb'); if (!el || !n) return; var nb = el.querySelector('.nb'); if (!nb) { nb = document.createElement('span'); nb.className = 'nb'; el.insertBefore(nb, el.querySelector('.go')); } nb.textContent = n; });
   }
 
@@ -539,7 +541,7 @@
   // ======================================================================
   // feedback: everyone sends, the super admin reads
   // ======================================================================
-  var SCREENS = { home: 'בית', trends: 'מגמות', history: 'היסטוריה', me: 'אני', audit: 'טופס ביקורת', report: 'דוח', defects: 'ליקויים', dishes: 'ספריית מנות', mlinks: 'קישורי לקוח סמוי', settings: 'הגדרות', users: 'משתמשים', branches: 'סניפים', general: 'הגדרות כלליות', shortcuts: 'קיצורי ייצוא', feedback: 'משוב', depts: 'מחלקות וסעיפים', mtpl: 'תבנית לקוח סמוי', ttpl: 'בדיקת מנות', backup: 'גיבוי' };
+  var SCREENS = { home: 'בית', trends: 'מגמות', history: 'היסטוריה', me: 'אני', audit: 'טופס ביקורת', report: 'דוח', defects: 'ליקויים', dishes: 'ספריית מנות', mlinks: 'קישורי לקוח סמוי', settings: 'הגדרות', users: 'משתמשים', branches: 'סניפים', general: 'הגדרות כלליות', shortcuts: 'קיצורי ייצוא', feedback: 'משוב', depts: 'מחלקות וסעיפים', mtpl: 'תבנית לקוח סמוי', ttpl: 'בדיקת מנות', backup: 'גיבוי', tree: 'עץ המערכת' };
   function feedback(opt) {
     opt = opt || {};
     var screen = opt.screen || S.tab || 'me', file = null;

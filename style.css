@@ -664,3 +664,33 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 .icard textarea { width: 100%; }
 .icard .chips { flex-wrap: wrap; }
 .row2 .btn-sm:disabled { opacity: .35; }
+
+/* ---------- עץ המערכת ---------- */
+.trbar { margin: 4px 0 14px; }
+#tree { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.trn { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.trn .trn { background: var(--surface-2); border-radius: 12px; }
+.trn > summary { list-style: none; cursor: pointer; padding: 12px 12px; min-height: 48px; display: flex; align-items: center; }
+.trn > summary::-webkit-details-marker { display: none; }
+.trn > summary::before { content: '◂'; color: var(--faint); margin-inline-end: 8px; transition: transform .15s; flex: none; }
+.trn[open] > summary::before { transform: rotate(-90deg); }
+.trn > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 12px; }
+.trn.off > summary { opacity: .6; }
+.trb { padding: 0 6px 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.trs { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.trt { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.trt b { font-size: 16px; }
+.trt small { color: var(--muted); font-size: 13px; }
+.trl { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.trl:first-child { border-top: 0; }
+.trl .trlb { font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.trl.note .trlb { color: var(--muted); font-size: 14px; }
+.trgs { display: flex; flex-wrap: wrap; gap: 5px; }
+.trg { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); white-space: nowrap; }
+.trg.crit { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.trg.new { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.trg.off { color: var(--faint); }
+.trfb { width: 44px; height: 44px; flex: none; font-size: 17px; }
+.trpath { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .trn > summary::before { transition: none; } }
+#tree [hidden], #trNone[hidden] { display: none !important; }
