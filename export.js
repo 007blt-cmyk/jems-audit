@@ -234,11 +234,11 @@
       if (!to.length || !sc.app) {
         // no fixed recipients: open the mail sheet with this shortcut's addresses switched on
         var l2 = rcpts(); (sc.to || []).forEach(function (e) { var ex = l2.find(function (r) { return r.e === e; }); if (ex) ex.on = true; else l2.push({ e: e, on: true }); }); setRcpts(l2);
-        if (ctx.a && sc.what === 'defects' && !ctx.defects) { loadDefects(ctx).then(function () { mailSheet(ctx, sc.what, defText(ctx)); }, function () { toast('הרשימה לא נטענה. נסה שוב.'); }); return; }
+        if (ctx.a && sc.what === 'defects' && !ctx.defects) { loadDefects(ctx).then(function () { mailSheet(ctx, sc.what, defText(ctx)); }, function () { toast('הרשימה לא נטענה. נסו שוב.'); }); return; }
         mailSheet(ctx, sc.what, sc.what === 'sum' ? sumText(ctx) : defText(ctx)); return;
       }
       var go = function () { J.closeSheet(); openMailApp(sc.app, to, ctx, sc.what, sc.what === 'sum' ? sumText(ctx) : defText(ctx)); };
-      if (sc.what === 'defects' && !ctx.defects) { loadDefects(ctx).then(go, function () { toast('הרשימה לא נטענה. נסה שוב.'); }); return; }
+      if (sc.what === 'defects' && !ctx.defects) { loadDefects(ctx).then(go, function () { toast('הרשימה לא נטענה. נסו שוב.'); }); return; }
       go(); return;
     }
     run(ctx, sc.what, sc.where, null);
@@ -267,14 +267,14 @@
     var a = ctx.a;
     if (what === 'full') { J.closeSheet(); remember(ctx, what, where); doPrint(a); return; }
     if (what === 'card') {
-      if (!ctx.card) { toast('מכין את התמונה…'); cardBlob(ctx).then(function (b) { ctx.card = b; openSheet(ctx, 'card'); }, function () { toast('התמונה לא נוצרה. נסה שוב.'); }); return; }
+      if (!ctx.card) { toast('מכין את התמונה…'); cardBlob(ctx).then(function (b) { ctx.card = b; openSheet(ctx, 'card'); }, function () { toast('התמונה לא נוצרה. נסו שוב.'); }); return; }
       remember(ctx, what, where);
       if (where === 'png') download(ctx.card, fileName(a, 'png')); else shareFile(ctx.card, fileName(a, 'png'), title(a));
       J.closeSheet(); return;
     }
     if (what === 'defects' && !ctx.defects) {
       if (!navigator.onLine) { toast('אין קליטה. רשימת הליקויים נטענת מהענן.'); return; }
-      toast('טוען ליקויים…'); loadDefects(ctx).then(function () { openSheet(ctx, what); }, function () { toast('הרשימה לא נטענה. נסה שוב.'); }); return;
+      toast('טוען ליקויים…'); loadDefects(ctx).then(function () { openSheet(ctx, what); }, function () { toast('הרשימה לא נטענה. נסו שוב.'); }); return;
     }
     var text = what === 'sum' ? sumText(ctx) : defText(ctx);
     if (where === 'mail') {
@@ -345,8 +345,8 @@
         (fx.length ? '<div class="chips" id="mlF">' + fx.map(function (r, i) { return '<button class="chip" data-fx="' + i + '">＋ ' + esc(r.name || '') + ' <span class="ltr">' + esc(r.email) + '</span></button>'; }).join('') + '</div><p class="muted small">נמענים קבועים של הסניף. לחיצה מוסיפה.</p>' : '') +
         (list.length ? '<div class="chips" id="mlR">' + list.map(function (r, i) {
           return '<span class="rchip' + (r.on ? ' on' : '') + '"><button class="chip' + (r.on ? ' on' : '') + '" data-r="' + i + '" aria-pressed="' + !!r.on + '"><span class="ltr">' + esc(r.e) + '</span></button><button class="rdel" data-rd="' + i + '" aria-label="הסר את ' + esc(r.e) + '">✕</button></span>';
-        }).join('') + '</div>' : '<p class="muted small">עוד אין נמענים שמורים. הוסף כתובת אחת או יותר, והיא תישמר לפעם הבאה.</p>') +
-        '<div class="addr"><input class="input ltr" id="mlIn" type="email" inputmode="email" placeholder="name@gmail.com" aria-label="כתובת מייל להוספה"><button class="btn btn-sm" id="mlAdd">＋ הוסף</button></div>' +
+        }).join('') + '</div>' : '<p class="muted small">עוד אין נמענים שמורים. הוסיפו כתובת אחת או יותר, והיא תישמר לפעם הבאה.</p>') +
+        '<div class="addr"><input class="input ltr" id="mlIn" type="email" inputmode="email" placeholder="name@gmail.com" aria-label="כתובת מייל להוספה"><button class="btn btn-sm" id="mlAdd">＋ הוספה</button></div>' +
         '<div class="lbl">לפתוח ב…</div><div class="xwhere">' + Object.keys(MAIL_APPS).map(function (k) {
           return '<button class="btn btn-line" data-app="' + k + '"><b>' + MAIL_APPS[k] + '</b></button>';
         }).join('') + '<button class="btn btn-line" data-app="copy"><span>📋</span> <b>העתקה בלבד</b></button></div>' +
@@ -370,7 +370,7 @@
           if ($('mlIn').value.trim() && !add()) return;
           var to = rcpts().filter(function (r) { return r.on; }).map(function (r) { return r.e; });
           var app = b.dataset.app;
-          if (!to.length && app !== 'copy') { toast('בחר לפחות נמען אחד, או הוסף כתובת'); return; }
+          if (!to.length && app !== 'copy') { toast('בחרו לפחות נמען אחד, או הוסיפו כתובת'); return; }
           remember(ctx, what, 'mail', app === 'copy' ? null : app);
           J.closeSheet(); openMailApp(app, to, ctx, what, text);
         };
@@ -396,19 +396,19 @@
     J.sheet('<h3>🗑️ למחוק את הביקורת?</h3>' +
       '<div class="card xdel"><b>' + esc(J.TYPE_NAMES[a.type]) + ' · ' + esc(J.branchName(a.branch_id)) + '</b><small>' + I.dmy(a.started_at) + ' · ציון ' + fmt1(s) + ' · ' + esc((a.data || {}).auditor || '') + '</small></div>' +
       '<p class="muted">היא תיעלם מההיסטוריה ומהמגמות. עותק מלא נשמר ביומן המערכת, ותומר יכול לשחזר אותו.</p>' +
-      '<div class="stack"><button class="btn btn-danger" id="yDelA">🗑️ מחק את הביקורת</button><button class="btn btn-ghost" id="nDelA">ביטול</button></div>');
+      '<div class="stack"><button class="btn btn-danger" id="yDelA">🗑️ מחיקת הביקורת</button><button class="btn btn-ghost" id="nDelA">ביטול</button></div>');
     $('nDelA').onclick = J.closeSheet;
     $('yDelA').onclick = function () {
       if (!navigator.onLine) { toast('אין קליטה. מחיקה אפשרית רק עם חיבור.'); return; }
       var b = this; b.disabled = true; b.innerHTML = '<span class="spin"></span> מוחק…';
       sb.from('audits').delete().eq('id', a.id).select('id').then(function (r) {
         if (r.error || !r.data || !r.data.length) {
-          b.disabled = false; b.textContent = '🗑️ מחק את הביקורת';
-          toast(r.error ? 'המחיקה לא הצליחה. נסה שוב.' : 'אין הרשאה למחוק. אחרי 24 שעות: רק מנהל-על.'); return;
+          b.disabled = false; b.textContent = '🗑️ מחיקת הביקורת';
+          toast(r.error ? 'המחיקה לא הצליחה. נסו שוב.' : 'אין הרשאה למחוק. אחרי 24 שעות: רק מנהל-על.'); return;
         }
         var m = I.local(); if (m[a.id]) { delete m[a.id]; I.setLocal(m); }
         stale(); J.closeSheet(); toast('הביקורת נמחקה'); J.go('history');
-      }, function () { b.disabled = false; b.textContent = '🗑️ מחק את הביקורת'; toast('המחיקה לא הצליחה. נסה שוב.'); });
+      }, function () { b.disabled = false; b.textContent = '🗑️ מחיקת הביקורת'; toast('המחיקה לא הצליחה. נסו שוב.'); });
     };
   }
   // history and trends keep copies in memory: drop them after a change
@@ -423,12 +423,15 @@
   function paintBar() {
     var ctx = CUR, el = $('xBar'); if (!ctx || !el) return;
     var a = ctx.a, l = I.lsGet(lastKey(a), null), ll = lastLabel(l);
-    var pend = I.editing(a.id), ce = canEdit(a);
+    var pend = I.editing(a.id), ce = canEdit(a), lean = J.lean && J.lean();
     el.innerHTML = (pend ? '<div class="notice xpend"><b>✏️ יש כאן עריכה שעוד לא נשמרה</b><p class="small muted">מה שמוצג כולל את השינויים. הם יישלחו רק אחרי "סיים ושמור".</p>' +
-        '<div class="row2"><button class="btn btn-sm" id="xCont">המשך עריכה</button><button class="btn btn-sm btn-line" id="xCancel">בטל שינויים</button></div></div>' : '') +
-      '<div class="stack xbar"><button class="btn btn-primary" id="xOpen">📤 שיתוף וייצוא</button>' +
+        '<div class="row2"><button class="btn btn-sm" id="xCont">המשיכו לערוך</button><button class="btn btn-sm btn-line" id="xCancel">ביטול שינויים</button></div></div>' : '') +
+      (lean ? '<div class="stack xbar"><button class="btn btn-primary" id="xWa">📤 שלחו לקבוצה בוואטסאפ</button></div><details class="xmore"><summary>אפשרויות נוספות</summary>' : '') +
+      '<div class="stack xbar"><button class="btn ' + (lean ? 'btn-line' : 'btn-primary') + '" id="xOpen">📤 שיתוף וייצוא</button>' +
       (ll ? '<button class="btn btn-line xlast" id="xLastB"><span>↻ כמו בפעם הקודמת</span><small>' + esc(ll) + '</small></button>' : '') + scButtons(a, 'xscb') + '</div>' +
-      (ce && !pend ? '<div class="row2 xact"><button class="btn btn-line" id="xEdit">✏️ עריכה</button><button class="btn btn-line xdanger" id="xDel">🗑️ מחיקה</button></div>' : '');
+      (ce && !pend ? '<div class="row2 xact"><button class="btn btn-line" id="xEdit">✏️ עריכה</button><button class="btn btn-line xdanger" id="xDel">🗑️ מחיקה</button></div>' : '') +
+      (lean ? '</details>' : '');
+    var wb = $('xWa'); if (wb) wb.onclick = function () { run(ctx, 'sum', 'wa'); };
     $('xOpen').onclick = function () { openSheet(ctx, null); };
     var lb = $('xLastB'); if (lb) lb.onclick = function () { run(ctx, l.what, l.where, l.app); };
     var eb = $('xEdit'); if (eb) eb.onclick = function () { startEdit(a); };
@@ -461,7 +464,7 @@
     // prepare what needs the network now, so the share menu opens on the first tap
     if (navigator.onLine && !ctx.defects && !ctx.defP) loadDefects(ctx).catch(function () {});
     if (!ctx.card && !ctx.cardP) setTimeout(function () { if (CUR === ctx) cardBlob(ctx).then(function (b) { ctx.card = b; }, function () {}); }, 400);
-    if (I.takeFinished(a.id)) { stale(); setTimeout(function () { if (CUR === ctx && $('xBar')) openSheet(ctx, null); }, 250); }
+    if (I.takeFinished(a.id)) { stale(); if (!(J.lean && J.lean())) setTimeout(function () { if (CUR === ctx && $('xBar')) openSheet(ctx, null); }, 250); }
   }
 
   window.JEMS_EXPORT = {

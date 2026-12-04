@@ -34,6 +34,8 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   }
   function has(r) { return state.roles.indexOf(r) >= 0; }
   function isAdmin() { return has('super_admin'); }
+  // lean view: a user whose only role is branch manager gets a short menu and a simple home
+  function lean() { return state.roles.length > 0 && state.roles.every(function (r) { return r === 'branch_manager'; }); }
   function fmtDate(d) { try { return new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' }); } catch (e) { return ''; } }
   function branchName(id) { var b = state.branches.find(function (x) { return x.id === id; }); return b ? b.name : ''; }
 
@@ -58,11 +60,11 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function authError(err) {
     var m = (err && (err.message || err.msg)) || '';
     if (/banned/i.test(m)) return 'החשבון הזה הושבת. אם זו טעות, פנה לתומר.';
-    if (/Database error|not_invited|Signups not allowed|saving new user/i.test(m)) return 'המייל הזה עוד לא הוזמן למערכת. בקש מתומר להוסיף אותך.';
-    if (/after \d+ seconds|rate limit|too many/i.test(m)) return 'נשלחו יותר מדי קודים. חכה דקה ונסה שוב.';
-    if (/expired|invalid|otp/i.test(m)) return 'הקוד לא נכון או שפג תוקפו. בדוק את המייל האחרון, או בקש קוד חדש.';
-    if (/fetch|network|Failed to/i.test(m)) return 'אין חיבור לרשת. בדוק קליטה ונסה שוב.';
-    return 'משהו השתבש. נסה שוב בעוד רגע.';
+    if (/Database error|not_invited|Signups not allowed|saving new user/i.test(m)) return 'המייל הזה עוד לא הוזמן למערכת. בקשו מתומר להוסיף אתכם.';
+    if (/after \d+ seconds|rate limit|too many/i.test(m)) return 'נשלחו יותר מדי קודים. חכו דקה ונסו שוב.';
+    if (/expired|invalid|otp/i.test(m)) return 'הקוד לא נכון או שפג תוקפו. בדקו את המייל האחרון, או בקשו קוד חדש.';
+    if (/fetch|network|Failed to/i.test(m)) return 'אין חיבור לרשת. בדקו קליטה ונסו שוב.';
+    return 'משהו השתבש. נסו שוב בעוד רגע.';
   }
 
   // ---------- login ----------
@@ -79,11 +81,11 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function renderEmail(err) {
     h('<div class="login"><div class="glow"></div>' + brand() +
       '<form class="card" id="emailForm" novalidate>' +
-      '<label class="field"><span>המייל שלך</span>' +
+      '<label class="field"><span>המייל שלכם</span>' +
       '<input class="input ltr" id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" value="' + esc(state.loginEmail) + '" required>' +
-      '<div class="hint">נשלח אליך קוד של ' + CODE_LEN + ' ספרות. בלי סיסמה.</div></label>' +
+      '<div class="hint">נשלח אליכם קוד של ' + CODE_LEN + ' ספרות. בלי סיסמה.</div></label>' +
       '<div class="err" id="err">' + esc(err || '') + '</div>' +
-      '<button class="btn btn-primary" id="sendBtn" type="submit">שלח לי קוד</button>' +
+      '<button class="btn btn-primary" id="sendBtn" type="submit">שלחו לי קוד</button>' +
       '</form>' +
       '<div class="row-links" style="justify-content:center">' + themeBtn() + '</div>' + SIGN +
       '</div>');
@@ -112,7 +114,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     state.cooldown = 60; clearInterval(cdT);
     cdT = setInterval(function () {
       state.cooldown--; var b = document.getElementById('resendBtn');
-      if (b) { b.disabled = state.cooldown > 0; b.textContent = state.cooldown > 0 ? 'קוד חדש בעוד ' + state.cooldown : 'שלח קוד חדש'; }
+      if (b) { b.disabled = state.cooldown > 0; b.textContent = state.cooldown > 0 ? 'קוד חדש בעוד ' + state.cooldown : 'שלחו קוד חדש'; }
       if (state.cooldown <= 0) clearInterval(cdT);
     }, 1000);
   }
@@ -122,11 +124,11 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<p class="sent-to">שלחנו קוד אל <b>' + esc(state.loginEmail) + '</b></p>' +
       '<label class="field"><span>הקוד מהמייל</span>' +
       '<input class="input code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="' + CODE_LEN + '" pattern="[0-9]*" placeholder="' + '·'.repeat(CODE_LEN) + '" required>' +
-      '<div class="hint">לא מגיע? בדוק גם בקידומי מכירות ובספאם.</div></label>' +
+      '<div class="hint">לא מגיע? בדקו גם בקידומי מכירות ובספאם.</div></label>' +
       '<div class="err" id="err">' + esc(err || '') + '</div>' +
       '<button class="btn btn-primary" id="goBtn" type="submit">היכנס</button>' +
       '<div class="row-links"><button type="button" class="btn btn-ghost" id="backBtn">החלף מייל</button>' +
-      '<button type="button" class="btn btn-ghost" id="resendBtn"' + (state.cooldown > 0 ? ' disabled' : '') + '>' + (state.cooldown > 0 ? 'קוד חדש בעוד ' + state.cooldown : 'שלח קוד חדש') + '</button></div>' +
+      '<button type="button" class="btn btn-ghost" id="resendBtn"' + (state.cooldown > 0 ? ' disabled' : '') + '>' + (state.cooldown > 0 ? 'קוד חדש בעוד ' + state.cooldown : 'שלחו קוד חדש') + '</button></div>' +
       '</form>' + SIGN + '</div>');
     var inp = document.getElementById('code');
     setTimeout(function () { inp.focus(); }, 50);
@@ -138,7 +140,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     document.getElementById('backBtn').onclick = function () { renderEmail(); };
     document.getElementById('resendBtn').onclick = function () {
       var b = this;
-      sendCode(b, function (e2) { document.getElementById('err').textContent = e2 || ''; if (!e2) toast('נשלח קוד חדש'); });
+      sendCode(b, function (e2) { document.getElementById('err').textContent = e2 || ''; if (!e2) toast('נשלחו קוד חדש'); });
     };
     document.getElementById('codeForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -186,10 +188,11 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '</header>' +
       '<main id="main"></main>' +
       '<nav class="nav" aria-label="ניווט ראשי">' +
-      navBtn('home', '🏠', 'בית') + navBtn('trends', '📈', 'מגמות') +
+      navBtn('home', '🏠', 'בית') + (lean() ? '' : navBtn('trends', '📈', 'מגמות')) +
       '<button class="plus" id="newBtn" aria-label="ביקורת חדשה"><span class="fab">＋</span><span class="l">חדשה</span></button>' +
-      navBtn('history', '🗂️', 'היסטוריה') + navBtn('me', '👤', 'אני') +
+      navBtn('history', '🗂️', 'היסטוריה') + (lean() ? '' : navBtn('me', '👤', 'אני')) +
       '</nav>');
+    document.body.classList.toggle('lean', lean());
     document.querySelectorAll('.nav [data-tab]').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
     document.getElementById('newBtn').onclick = function () { A().openNew(); };
     document.getElementById('whoBtn').onclick = function () { go('me'); };
@@ -200,6 +203,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   }
   function navBtn(id, i, l) { return '<button data-tab="' + id + '"><span class="i">' + i + '</span><span>' + l + '</span></button>'; }
   function go(tab, param) {
+    if (tab === 'trends' && lean()) tab = 'home';
     state.tab = tab; state.param = param == null ? null : param;
     var hash = '#' + tab + (state.param ? '/' + state.param : '');
     if (location.hash !== hash) history.replaceState(null, '', hash);
@@ -221,7 +225,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       (btnLabel ? '<button class="btn btn-primary" id="' + btnId + '">' + btnLabel + '</button>' : '') + '</div>';
   }
   function noRoleBox() {
-    return emptyBox('🔒', 'עוד אין לך הרשאות', 'החשבון נפתח, אבל עוד לא שויכו לך תפקיד וסניף. בקש מתומר להשלים.', '', '');
+    return emptyBox('🔒', 'עוד אין לכם הרשאות', 'החשבון נפתח, אבל עוד לא שויכו לכם תפקיד וסניף. בקשו מתומר להשלים.', '', '');
   }
 
   // ---------- views ----------
@@ -237,7 +241,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   }
   function viewTrends(m) {
     m.innerHTML = '<h2 class="page">מגמות</h2>' + (state.roles.length ?
-      emptyBox('📈', 'עוד אין מה להציג', 'הגרפים יתמלאו אחרי כמה ביקורות שמורות: ציונים לאורך זמן, השוואת סניפים ומחלקות.', 'התחל ביקורת', 'emptyNew') : noRoleBox());
+      emptyBox('📈', 'עוד אין מה להציג', 'הגרפים יתמלאו אחרי כמה ביקורות שמורות: ציונים לאורך זמן, השוואת סניפים ומחלקות.', 'התחילו ביקורת', 'emptyNew') : noRoleBox());
     var b = document.getElementById('emptyNew'); if (b) b.onclick = openNew;
   }
   function viewHistory(m) {
@@ -246,7 +250,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     sb.from('audits').select('id,type,branch_id,started_at,status,coverage,not_representative,result').neq('status', 'draft').order('started_at', { ascending: false }).limit(50).then(function (r) {
       var el = document.getElementById('hist'); if (!el) return;
       var rows = r.data || [];
-      el.innerHTML = rows.length ? list(rows) : emptyBox('🗂️', 'ההיסטוריה ריקה', 'כל ביקורת שתסיים תישמר כאן. אפשר יהיה לסנן לפי סניף, סוג ותאריך.', 'התחל ביקורת', 'emptyNew');
+      el.innerHTML = rows.length ? list(rows) : emptyBox('🗂️', 'ההיסטוריה ריקה', 'כל ביקורת שתסיימו תישמר כאן. אפשר יהיה לסנן לפי סניף, סוג ותאריך.', 'התחילו ביקורת', 'emptyNew');
       A().bindOpen(el);
       var b = document.getElementById('emptyNew'); if (b) b.onclick = openNew;
     });
@@ -259,15 +263,15 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<div>מייל: <b class="ltr">' + esc(state.me.email) + '</b></div>' +
       '<div>תפקיד: <b>' + esc(state.roles.map(function (r) { return ROLE_NAMES[r]; }).join(', ') || 'אין עדיין') + '</b></div>' +
       '<div>סניפים: <b>' + esc(br) + '</b></div></div>' +
-      (state.me.full_name && !state.editName ? '<button class="btn btn-line" id="editName">✏️ שנה את השם בדוחות</button></div>' :
+      (state.me.full_name && !state.editName ? '<button class="btn btn-line" id="editName">✏️ שנו את השם בדוחות</button></div>' :
       '<label class="field"><span>השם שיופיע בדוחות</span><input class="input" id="nameIn" value="' + esc(state.me.full_name || '') + '" placeholder="למשל: תומר בר-לוי" autocomplete="name"></label>' +
-      '<button class="btn btn-primary" id="saveName">שמור שם</button></div>') +
+      '<button class="btn btn-primary" id="saveName">שמרו שם</button></div>') +
       (state.roles.length ? '<h3 class="sec">כלים</h3><div class="menu"><button class="btn" id="libBtn">🍽️ ספריית מנות</button>' +
         (isAdmin() ? '<button class="btn" id="mlBtn">🕵️ קישורי לקוח סמוי</button><button class="btn" id="setRow">⚙️ הגדרות</button>' : '') +
         '<button class="btn" id="treeBtn">🌳 עץ המערכת</button><button class="btn" id="fbBtn">💬 משוב לתומר</button></div>' : '') +
       '<h3 class="sec">כללי</h3><div class="menu">' +
-      '<button class="btn" id="themeRow">' + (theme() === 'light' ? '🌙 עבור למצב לילה' : '☀️ עבור למצב יום') + '</button>' +
-      '<button class="btn" id="outBtn">🚪 התנתק</button></div>' +
+      '<button class="btn" id="themeRow">' + (theme() === 'light' ? '🌙 מעבר למצב לילה' : '☀️ מעבר למצב יום') + '</button>' +
+      '<button class="btn" id="outBtn">🚪 התנתקות</button></div>' +
       SIGN + '<p class="ver">גרסה ' + esc(C.version) + '</p>';
     document.getElementById('themeRow').onclick = function () { setTheme(theme() === 'light' ? 'dark' : 'light'); viewMe(m); };
     document.getElementById('outBtn').onclick = function () { sb.auth.signOut(); };
@@ -278,11 +282,11 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     var fb = document.getElementById('fbBtn'); if (fb) fb.onclick = function () { window.JEMS_SETTINGS.feedback({ screen: 'me' }); };
     var en = document.getElementById('editName'); if (en) { en.onclick = function () { state.editName = true; viewMe(m); }; return; }
     document.getElementById('saveName').onclick = function () {
-      var v = document.getElementById('nameIn').value.trim(); if (!v) { toast('כתוב שם קודם'); return; }
+      var v = document.getElementById('nameIn').value.trim(); if (!v) { toast('כתבו שם קודם'); return; }
       var btn = this; btn.disabled = true;
       sb.from('profiles').update({ full_name: v }).eq('id', state.me.id).then(function (r) {
         btn.disabled = false;
-        if (r.error) { toast('השמירה לא הצליחה. נסה שוב.'); return; }
+        if (r.error) { toast('השמירה לא הצליחה. נסו שוב.'); return; }
         state.me.full_name = v; state.editName = false; toast('השם נשמר'); renderShell();
       });
     };
@@ -336,13 +340,13 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       var c = A().loadMeta(session.user.id);
       if (c) { state.me = c.me; state.roles = c.roles; state.branches = c.branches; state.general = c.general || {}; state.tasting = c.tasting || {}; state.mystery = c.mystery || {}; state.shortcuts = c.shortcuts || { list: [] }; renderShell(); return; }
       booted = null;
-      h('<div class="login">' + brand() + '<div class="card">' + emptyBox('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ונסה שוב.', 'נסה שוב', 'retry') + '</div></div>');
+      h('<div class="login">' + brand() + '<div class="card">' + emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסו שוב.', 'נסו שוב', 'retry') + '</div></div>');
       document.getElementById('retry').onclick = function () { onSession(session); };
     });
   }
   window.JEMS = {
     sb: sb, state: state, esc: esc, h: h, toast: toast, sheet: sheet, closeSheet: closeSheet, go: go,
-    branchName: branchName, has: has, isAdmin: isAdmin, displayName: displayName, fmtDate: fmtDate,
+    branchName: branchName, has: has, isAdmin: isAdmin, lean: lean, displayName: displayName, fmtDate: fmtDate,
     emptyBox: emptyBox, noRoleBox: noRoleBox, list: list, allowedTypes: allowedTypes,
     TYPE_NAMES: TYPE_NAMES, TYPES: TYPES
   };

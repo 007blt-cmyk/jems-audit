@@ -62,7 +62,7 @@
   // Everything is written here first, then sent to the cloud. Nothing is lost without signal.
   function key(k) { return 'jems-a2-' + (uid() || 'x') + '-' + k; }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('הזיכרון בטלפון מלא. התחבר לרשת כדי לשלוח.'); return false; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('הזיכרון בטלפון מלא. התחברו לרשת כדי לשלוח.'); return false; } }
   function local() { return lsGet(key('audits'), {}); }
   function setLocal(m) { lsSet(key('audits'), m); }
   function defq() { return lsGet(key('defq'), []); }
@@ -297,23 +297,23 @@
   }
   function pickBranch(type, chosen) {
     var bs = writableBranches();
-    if (!bs.length) { J.sheet('<h3>אין סניף זמין</h3>' + J.emptyBox('🏬', 'לא שויך לך סניף', 'בקש מתומר לשייך אותך לסניף.', '', '')); return; }
+    if (!bs.length) { J.sheet('<h3>אין סניף זמין</h3>' + J.emptyBox('🏬', 'לא שויך לכם סניף', 'בקשו מתומר לשייך אתכם לסניף.', '', '')); return; }
     var bid = chosen || (bs.length === 1 ? bs[0].id : null);
     var b = bid ? branch(bid) : null;
     var isMy = type === 'mystery';
     var shifts = b && !isMy ? (b.config.shifts || []) : [];
     var lastMgr = lsGet(key('lastmgr-' + bid), '');
     J.sheet('<h3>' + esc(J.TYPE_NAMES[type]) + '</h3>' +
-      '<div class="lbl">סניף</div><div class="chips" id="brChips">' + bs.map(function (x) {
+      (bs.length === 1 && J.lean() ? '<p class="muted">' + esc(bs[0].name) + '</p>' : '<div class="lbl">סניף</div><div class="chips" id="brChips">' + bs.map(function (x) {
         return '<button class="chip' + (x.id === bid ? ' on' : '') + '" data-b="' + x.id + '" aria-pressed="' + (x.id === bid) + '">' + esc(x.name) + '</button>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>') +
       (b ? (shifts.length ? '<div class="lbl">משמרת</div><div class="chips" id="shChips">' + shifts.map(function (s, i) {
         return '<button class="chip' + (i === guessShift(shifts) ? ' on' : '') + '" data-s="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' : '') +
         (isMy ? '' : '<label class="field"><span>מנהל המשמרת</span><input class="input" id="mgrIn" value="' + esc(lastMgr) + '" placeholder="לא חובה" autocomplete="off"></label>') +
         '<div class="hint-line">' + (type === 'tasting' ? T().summaryLine(b) : isMy ? M().summaryLine(b) : snapSummary(b, type)) + '</div>' +
         (type === 'full' || type === 'quick' ? '<div id="resumeBox"></div>' : '') +
-        '<button class="btn btn-primary" id="goAudit">' + (type === 'tasting' ? 'התחל בדיקה' : isMy ? 'התחל ביקור' : 'התחל ביקורת') + '</button>' : '<p class="muted">בחר סניף כדי להמשיך.</p>'));
+        '<button class="btn btn-primary" id="goAudit">' + (type === 'tasting' ? 'התחילו בדיקה' : isMy ? 'התחילו ביקור' : 'התחילו ביקורת') + '</button>' : '<p class="muted">בחרו סניף כדי להמשיך.</p>'));
     document.querySelectorAll('#brChips .chip').forEach(function (c) { c.onclick = function () { pickBranch(type, c.dataset.b); }; });
     document.querySelectorAll('#shChips .chip').forEach(function (c) {
       c.onclick = function () { document.querySelectorAll('#shChips .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); };
@@ -474,7 +474,7 @@
     var res = compute(F.row);
     var note = (F.row.data.depts[d.id] || {}).note || '';
     el.innerHTML = '<div class="dhead"><h2>' + esc(d.icon || '') + ' ' + esc(d.name) + '</h2><span id="deptScore">' + deptScoreHtml(res.depts[d.id]) + '</span></div>' +
-      (allOkIds(d).length ? '<button class="btn btn-line" id="allOk">↺ בטל "הכל תקין"</button>' : '<button class="btn btn-soft" id="allOk">✓ הכל תקין במחלקה</button>') +
+      (allOkIds(d).length ? '<button class="btn btn-line" id="allOk">↺ ביטול "הכל תקין"</button>' : '<button class="btn btn-soft" id="allOk">✓ הכל תקין במחלקה</button>') +
       '<div class="items">' + d.items.map(itemHtml).join('') + '</div>' +
       '<label class="field"><span>הערה למחלקה</span><textarea class="input ta" id="deptNote" rows="2" placeholder="לא חובה">' + esc(note) + '</textarea></label>' +
       '<div class="fnav">' +
@@ -509,33 +509,35 @@
     var dd = F.row.data.depts[d.id] || {};
     return (dd.allok || []).filter(function (id) { var r = F.row.data.items[id]; return r && r.r === 'ok'; });
   }
+  // compact row (04/12): the item, three buttons and a small camera on one line. Flag and photos show below only when they exist.
   function itemHtml(it) {
     var r = F.row.data.items[it.id] || {}, res = itemResult(it, r);
     var badge = (it.critical ? '<span class="crit">קריטי</span>' : '') + (inFocus(it.id) && !res ? '<span class="prevtag">⏮️ לא נבדק בפעם הקודמת</span>' : '');
-    var ctl;
+    var ctl, lim = '';
     if (it.kind === 'temp') {
-      var lim = it.max != null ? 'עד ' + it.max + '°' : it.min != null ? 'מעל ' + it.min + '°' : '';
-      ctl = '<div class="temp"><input class="input tin" type="text" inputmode="decimal" data-temp="' + it.id + '" value="' + esc(r.r === 'na' ? '' : (r.v == null ? '' : r.v)) + '" placeholder="°" aria-label="טמפרטורה שנמדדה"><span class="lim">' + lim + '</span>' +
-        '<button class="seg na' + (res === 'na' ? ' on' : '') + '" data-na="' + it.id + '" aria-pressed="' + (res === 'na') + '">לא רלוונטי</button></div>';
+      lim = it.max != null ? 'עד ' + it.max + '°' : it.min != null ? 'מעל ' + it.min + '°' : '';
+      ctl = '<div class="csegs ctemp"><input class="input tin" type="text" inputmode="decimal" data-temp="' + it.id + '" value="' + esc(r.r === 'na' ? '' : (r.v == null ? '' : r.v)) + '" placeholder="°" aria-label="טמפרטורה שנמדדה' + (lim ? ', ' + lim : '') + '">' +
+        '<button class="seg na' + (res === 'na' ? ' on' : '') + '" data-na="' + it.id + '" aria-pressed="' + (res === 'na') + '" aria-label="לא רלוונטי" title="לא רלוונטי">—</button></div>';
     } else {
-      ctl = '<div class="segs">' +
-        '<button class="seg ok' + (res === 'ok' ? ' on' : '') + '" data-set="ok" data-id="' + it.id + '" aria-pressed="' + (res === 'ok') + '">✓ תקין</button>' +
-        '<button class="seg bad' + (res === 'bad' ? ' on' : '') + '" data-set="bad" data-id="' + it.id + '" aria-pressed="' + (res === 'bad') + '">✗ לא תקין</button>' +
-        '<button class="seg na' + (res === 'na' ? ' on' : '') + '" data-set="na" data-id="' + it.id + '" aria-pressed="' + (res === 'na') + '">לא רלוונטי</button></div>';
+      ctl = '<div class="csegs">' +
+        '<button class="seg ok' + (res === 'ok' ? ' on' : '') + '" data-set="ok" data-id="' + it.id + '" aria-pressed="' + (res === 'ok') + '" aria-label="תקין" title="תקין">✓</button>' +
+        '<button class="seg bad' + (res === 'bad' ? ' on' : '') + '" data-set="bad" data-id="' + it.id + '" aria-pressed="' + (res === 'bad') + '" aria-label="לא תקין" title="לא תקין">✗</button>' +
+        '<button class="seg na' + (res === 'na' ? ' on' : '') + '" data-set="na" data-id="' + it.id + '" aria-pressed="' + (res === 'na') + '" aria-label="לא רלוונטי" title="לא רלוונטי">—</button></div>';
     }
-    var flag = r.flag;
-    var extra = '';
+    var flag = r.flag, extra = '';
     if (res === 'bad') {
       extra = flag ? '<button class="flagline" data-flag="' + it.id + '">🚩 <b>' + esc(flag.text) + '</b>' + (flag.owner ? ' · ' + esc(flag.owner) : '') +
           '<span class="pill ' + (flag.long ? 'pill-warn' : 'pill-ok') + '">' + (flag.long ? '⏳ ארוך טווח' : '✔️ טופל במקום') + '</span></button>'
-        : '<button class="link flaglink" data-flag="' + it.id + '">🚩 הוסף דגל · לא חובה</button>';
+        : '<button class="link flaglink" data-flag="' + it.id + '">🚩 הוסיפו דגל · לא חובה</button>';
     }
+    var np = (r.photos || []).length;
     var photos = (r.photos || []).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" alt="תמונה">'; }).join('');
-    return '<div class="it' + (res ? ' ans ' + res : '') + '" id="it-' + it.id + '"><div class="il"><span>' + esc(it.label) + '</span>' + badge + '</div>' + ctl +
-      '<div class="iact">' + extra + '<label class="cam" id="cam-' + it.id + '" aria-label="צילום לסעיף">📷' + ((r.photos || []).length ? '<i>' + r.photos.length + '</i>' : '') +
-      '<input type="file" accept="image/*" capture="environment" data-photo="' + it.id + '" hidden></label>' +
-      '<label class="cam gal" aria-label="בחירה מהגלריה">🖼️<input type="file" accept="image/*" data-photo="' + it.id + '" hidden></label>' +
-      '<div class="thumbs">' + photos + '</div></div></div>';
+    // no "capture": the phone offers camera or gallery from the same button
+    return '<div class="it cmp' + (res ? ' ans ' + res : '') + '" id="it-' + it.id + '"><div class="crow">' +
+      '<div class="il"><span>' + esc(it.label) + '</span>' + (lim ? '<span class="lim">' + lim + '</span>' : '') + badge + '</div>' + ctl +
+      '<label class="cam" id="cam-' + it.id + '" aria-label="צילום לסעיף">📷' + (np ? '<i>' + np + '</i>' : '') +
+      '<input type="file" accept="image/*" data-photo="' + it.id + '" hidden></label></div>' +
+      (extra || np ? '<div class="iact">' + extra + '<div class="thumbs">' + photos + '</div></div>' : '') + '</div>';
   }
   function redrawItem(it) {
     var el = $('it-' + it.id); if (!el || !el.parentNode) return;
@@ -585,11 +587,11 @@
       (locked ? '<div class="notice">⏳ הועבר לליקויים ארוכי טווח. הסגירה נעשית שם.</div>' :
         '<div class="hint-line">ברירת המחדל: טופל במקום.</div>') +
       '<div class="stack">' +
-      '<button class="btn btn-primary" id="flSave">' + (locked ? 'שמור' : '✔️ טופל במקום') + '</button>' +
+      '<button class="btn btn-primary" id="flSave">' + (locked ? 'שמירה' : '✔️ טופל במקום') + '</button>' +
       (locked ? '' : '<button class="btn btn-line" id="flLong">⏳ העבר לארוך טווח</button>') +
-      (r.flag && !locked ? '<button class="btn btn-ghost" id="flDel">הסר דגל</button>' : '') + '</div>');
+      (r.flag && !locked ? '<button class="btn btn-ghost" id="flDel">הסרת דגל</button>' : '') + '</div>');
     var t = $('flText'); setTimeout(function () { t.focus(); t.select(); }, 60);
-    function read() { var x = t.value.trim(); if (!x) { toast('כתוב מה צריך לתקן'); t.focus(); return null; } return { text: x, owner: $('flOwner').value.trim() }; }
+    function read() { var x = t.value.trim(); if (!x) { toast('כתבו מה צריך לתקן'); t.focus(); return null; } return { text: x, owner: $('flOwner').value.trim() }; }
     $('flSave').onclick = function () {
       var v = read(); if (!v) return;
       r.flag = Object.assign(f, v); save(F.row); J.closeSheet(); redrawItem(it);
@@ -689,7 +691,7 @@
     }).catch(function (e) {
       camBusy(itemId, false);
       var m = (e && e.message) || '';
-      toast(m === 'big' ? 'התמונה גדולה מדי. נסה שוב, או צלם ברזולוציה נמוכה יותר.' : m === 'nostore' ? 'אין מקום בטלפון ואין קליטה. נסה שוב כשיש קליטה.' : 'התמונה לא נשמרה. נסה שוב.');
+      toast(m === 'big' ? 'התמונה גדולה מדי. נסו שוב, או צלמו ברזולוציה נמוכה יותר.' : m === 'nostore' ? 'אין מקום בטלפון ואין קליטה. נסו שוב כשיש קליטה.' : 'התמונה לא נשמרה. נסו שוב.');
     });
   }
   var urlCache = {};
@@ -709,7 +711,7 @@
   function viewPhoto(path, canDelete) {
     photoUrl(path).then(function (u) {
       J.sheet('<div class="photo-full">' + (u ? '<img src="' + esc(u) + '" alt="תמונה">' : '<p class="muted">התמונה לא זמינה כרגע.</p>') + '</div>' +
-        (canDelete && F ? '<button class="btn btn-ghost" id="phDel">🗑️ הסר תמונה</button>' : ''));
+        (canDelete && F ? '<button class="btn btn-ghost" id="phDel">🗑️ הסרת תמונה</button>' : ''));
       var d = $('phDel'); if (d) d.onclick = function () {
         Object.keys(F.row.data.items).forEach(function (k) {
           var r = F.row.data.items[k]; if (r.photos) r.photos = r.photos.filter(function (p) { return p !== path; });
@@ -728,9 +730,9 @@
       (missing ? '<div class="notice">' + missing + ' סעיפים עוד לא נבדקו.</div>' : '<div class="notice ok">כל הסעיפים נבדקו 👏</div>') +
       '<label class="field"><span>💪 מה היה טוב</span><input class="input" id="fHi" value="' + esc(row.data.highlight || '') + '" placeholder="לא חובה"></label>' +
       '<label class="field"><span>📝 סיכום קצר</span><textarea class="input ta" id="fSum" rows="2" placeholder="לא חובה">' + esc(row.data.summary || '') + '</textarea></label>' +
-      '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיים ושמור</button>' +
-      '<button class="btn btn-line" id="fPart">⏹️ סגור בלי להשלים</button>' +
-      '<button class="btn btn-ghost" id="fCont">המשך לבדוק</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיום ושמירה</button>' +
+      '<button class="btn btn-line" id="fPart">⏹️ סגירה בלי להשלים</button>' +
+      '<button class="btn btn-ghost" id="fCont">המשיכו לבדוק</button></div>');
     function keep() { row.data.highlight = $('fHi').value.trim(); row.data.summary = $('fSum').value.trim(); }
     $('fCont').onclick = function () { keep(); save(row); J.closeSheet(); };
     $('fDone').onclick = function () { keep(); if (missing) { openPartial(true); return; } finish('done', null); };
@@ -781,16 +783,17 @@
     return '<div class="dcard' + (old ? ' old' : '') + '"><button class="dmain" data-cont="' + a.id + '">' +
       '<div class="t"><b>' + esc(J.TYPE_NAMES[a.type]) + ' · ' + esc(J.branchName(a.branch_id)) + '</b>' +
       '<small>התחילה ' + dm(a.started_at) + ' ב-' + hm(a.started_at) + ' · ' + res.answered + '/' + res.total + (e && e.dirty ? ' · 📱 ממתין לשליחה' : '') + '</small></div>' +
-      '<span class="go">המשך ←</span></button>' +
+      '<span class="go">המשיכו ←</span></button>' +
       '<div class="prog"><i style="width:' + pct + '%"></i></div>' +
       (old ? '<div class="remind">⏰ פתוחה יותר משבוע. להשלים, לסגור חלקית או למחוק?' +
-        '<div class="row3"><button class="btn btn-sm" data-cont="' + a.id + '">השלם</button><button class="btn btn-sm btn-line" data-part="' + a.id + '">סגור חלקית</button><button class="btn btn-sm btn-ghost" data-del="' + a.id + '">מחק</button></div></div>'
-        : '<button class="mini-del" data-del="' + a.id + '" aria-label="מחק טיוטה">🗑️</button>') +
+        '<div class="row3"><button class="btn btn-sm" data-cont="' + a.id + '">השלימו</button><button class="btn btn-sm btn-line" data-part="' + a.id + '">סגירה חלקית</button><button class="btn btn-sm btn-ghost" data-del="' + a.id + '">מחיקה</button></div></div>'
+        : '<button class="mini-del" data-del="' + a.id + '" aria-label="מחיקת טיוטה">🗑️</button>') +
       '</div>';
   }
 
   // ---------- home ----------
   function home(m) {
+    if (J.lean()) { leanHome(m); return; }
     m.innerHTML = '<h2 class="page">שלום ' + esc(J.displayName()) + '</h2>' +
       '<div class="stat-row"><div class="stat"><div class="n gold" id="stDraft">–</div><div class="l">ביקורות בעבודה</div></div>' +
       '<button class="stat tap" id="stDefBtn"><div class="n" id="stDef">–</div><div class="l" id="stDefL">ליקויים פתוחים</div></button></div>' +
@@ -807,21 +810,9 @@
       rows.sort(function (a, b) { return b.started_at < a.started_at ? -1 : 1; });
       var el = $('drafts'); if (!el) return;
       $('stDraft').textContent = rows.length;
-      el.innerHTML = rows.length ? rows.map(draftCard).join('') : J.emptyBox('📝', 'אין ביקורת פתוחה', 'ביקורת שהתחלת ועצרת תחכה כאן, ותמשיך מאותו מקום.', 'התחל ביקורת', 'emptyNew');
+      el.innerHTML = rows.length ? rows.map(draftCard).join('') : J.emptyBox('📝', 'אין ביקורת פתוחה', 'ביקורת שהתחלתם ועצרתם תחכה כאן, ותמשיכו מאותו מקום.', 'התחילו ביקורת', 'emptyNew');
       var b = $('emptyNew'); if (b) b.onclick = openNew;
-      el.querySelectorAll('[data-cont]').forEach(function (x) { x.onclick = function () { J.go('audit', x.dataset.cont); }; });
-      el.querySelectorAll('[data-del]').forEach(function (x) {
-        x.onclick = function () {
-          J.sheet('<h3>למחוק את הטיוטה?</h3><p class="muted">כל מה שסומן בה יימחק, ואי אפשר לשחזר.</p><div class="stack"><button class="btn btn-danger" id="yDel">🗑️ מחק טיוטה</button><button class="btn btn-ghost" id="nDel">ביטול</button></div>');
-          $('nDel').onclick = J.closeSheet;
-          $('yDel').onclick = function () { J.closeSheet(); deleteDraft(x.dataset.del).then(function () { home(main()); }); };
-        };
-      });
-      el.querySelectorAll('[data-part]').forEach(function (x) {
-        x.onclick = function () {
-          getAudit(x.dataset.part).then(function (row) { if (!row) return; if (isT(row)) { T().partial(row); return; } if (isM(row)) { M().partial(row, false); return; } F = { row: row, dept: 0 }; openPartial(false); });
-        };
-      });
+      bindDrafts(el, function () { home(main()); });
     }
     drawDrafts([]);
     if (navigator.onLine) sb.from('audits').select('id,type,branch_id,started_at,status,created_by,dept_snap,data').eq('status', 'draft').eq('created_by', uid()).then(function (r) {
@@ -836,9 +827,77 @@
     sb.from('audits').select('id,type,branch_id,started_at,status,coverage,not_representative,result').neq('status', 'draft').order('started_at', { ascending: false }).limit(5).then(function (r) {
       var el = $('recent'); if (!el) return;
       var rows = r.data || [];
-      el.innerHTML = rows.length ? J.list(rows) : J.emptyBox('🗂️', 'עוד אין ביקורות שמורות', 'כשתסיים ביקורת ראשונה, היא תופיע כאן עם הציון.', '', '');
+      el.innerHTML = rows.length ? J.list(rows) : J.emptyBox('🗂️', 'עוד אין ביקורות שמורות', 'כשתסיימו ביקורת ראשונה, היא תופיע כאן עם הציון.', '', '');
       bindOpen(el);
     }, function () { var el = $('recent'); if (el) el.innerHTML = J.emptyBox('📡', 'אין חיבור', 'הביקורות האחרונות יופיעו כשתחזור הקליטה.', '', ''); });
+  }
+  function bindDrafts(el, reload) {
+    el.querySelectorAll('[data-cont]').forEach(function (x) { x.onclick = function () { J.go('audit', x.dataset.cont); }; });
+    el.querySelectorAll('[data-del]').forEach(function (x) {
+      x.onclick = function () {
+        J.sheet('<h3>למחוק את הטיוטה?</h3><p class="muted">כל מה שסומן בה יימחק, ואי אפשר לשחזר.</p><div class="stack"><button class="btn btn-danger" id="yDel">🗑️ מחיקת טיוטה</button><button class="btn btn-ghost" id="nDel">ביטול</button></div>');
+        $('nDel').onclick = J.closeSheet;
+        $('yDel').onclick = function () { J.closeSheet(); deleteDraft(x.dataset.del).then(reload); };
+      };
+    });
+    el.querySelectorAll('[data-part]').forEach(function (x) {
+      x.onclick = function () {
+        getAudit(x.dataset.part).then(function (row) { if (!row) return; if (isT(row)) { T().partial(row); return; } if (isM(row)) { M().partial(row, false); return; } F = { row: row, dept: 0 }; openPartial(false); });
+      };
+    });
+  }
+  // lean home (04/12): one big button, the last score, and open defects only if there are any
+  function myDrafts(cb) {
+    function collect(cloud) {
+      var m2 = local(), rows = [], seen = {};
+      Object.keys(m2).forEach(function (k) { var r = m2[k].row; if (r && r.status === 'draft' && r.created_by === uid()) { rows.push(r); seen[k] = 1; } });
+      (cloud || []).forEach(function (r) { if (!seen[r.id]) { rows.push(r); seen[r.id] = 1; } });
+      return rows.sort(function (a, b) { return b.started_at < a.started_at ? -1 : 1; });
+    }
+    cb(collect([]));
+    if (navigator.onLine) sb.from('audits').select('id,type,branch_id,started_at,status,created_by,dept_snap,data').eq('status', 'draft').eq('created_by', uid()).then(function (r) {
+      if (r.error) return;
+      var m3 = local(), ch = false;
+      (r.data || []).forEach(function (row) { if (!m3[row.id]) { m3[row.id] = { row: row, rev: 0, dirty: false }; ch = true; } });
+      if (ch) setLocal(m3);
+      cb(collect(r.data));
+    });
+  }
+  function leanHome(m) {
+    var bs = writableBranches();
+    m.innerHTML = '<h2 class="page">שלום ' + esc(J.displayName()) + '</h2>' +
+      (bs.length === 1 ? '<p class="muted lsub">' + esc(bs[0].name) + '</p>' : '') +
+      '<div id="lGo"></div>' +
+      '<h3 class="sec">ציון אחרון</h3><div id="lLast"><div class="loading"><span class="spin"></span></div></div>' +
+      '<div id="lDef"></div>';
+    myDrafts(function (rows) {
+      var el = $('lGo'); if (!el) return;
+      var d = rows[0];
+      if (d) {
+        var res = isT(d) ? T().compute(d) : isM(d) ? M().compute(d) : d.dept_snap ? compute(d) : { answered: 0, total: 0 };
+        el.innerHTML = '<button class="btn btn-primary lbig" id="lCont"><span>▶️ המשיכו את הביקורת</span><small>' + esc(J.TYPE_NAMES[d.type]) + ' · ' + res.answered + '/' + res.total + ' · התחילה ' + dm(d.started_at) + '</small></button>' +
+          (rows.length > 1 ? '<h3 class="sec">עוד בעבודה</h3><div class="list">' + rows.slice(1).map(draftCard).join('') + '</div>' : '');
+        $('lCont').onclick = function () { J.go('audit', d.id); };
+        bindDrafts(el, function () { leanHome(main()); });
+      } else {
+        el.innerHTML = '<button class="btn btn-primary lbig" id="lStart"><span>▶️ התחילו ביקורת</span><small>הסניף והמשמרת כבר מסומנים</small></button>';
+        $('lStart').onclick = openNew;
+      }
+    });
+    sb.from('audits').select('id,type,branch_id,started_at,status,coverage,not_representative,result').neq('status', 'draft').order('started_at', { ascending: false }).limit(1).then(function (r) {
+      var el = $('lLast'); if (!el) return;
+      var rows = r.data || [];
+      el.innerHTML = rows.length ? J.list(rows) : '<p class="muted">עוד אין ביקורת שמורה. הציון יופיע כאן אחרי הביקורת הראשונה.</p>';
+      bindOpen(el);
+    }, function () { var el = $('lLast'); if (el) el.innerHTML = '<p class="muted">📡 אין חיבור. הציון יופיע כשתחזור הקליטה.</p>'; });
+    sb.from('long_term_defects').select('id,text,due_date').eq('status', 'open').order('created_at', { ascending: false }).then(function (r) {
+      var el = $('lDef'); if (!el || r.error) return;
+      var rows = r.data || []; if (!rows.length) return;
+      var late = rows.filter(function (d) { return d.due_date && d.due_date < today(); }).length;
+      el.innerHTML = '<h3 class="sec">ליקויים פתוחים</h3><button class="item tap" id="lDefB"><div class="t"><b>' + rows.length + ' פתוחים' + (late ? ' · <span class="bad-t">' + late + ' באיחור</span>' : '') + '</b><small>' +
+        esc(rows.slice(0, 2).map(function (d) { return d.text; }).join(' · ')) + '</small></div><span class="go">←</span></button>';
+      $('lDefB').onclick = function () { J.go('defects'); };
+    });
   }
   function homeDefects() {
     sb.from('long_term_defects').select('id,text,due_date,branch_id').eq('status', 'open').order('created_at', { ascending: false }).then(function (r) {
@@ -870,7 +929,7 @@
   function viewReport(m, id) {
     m.innerHTML = '<div class="loading"><span class="spin"></span></div>';
     getAudit(id).then(function (a) {
-      if (!a) { m.innerHTML = J.emptyBox('🔍', 'הביקורת לא נמצאה', 'אולי אין לך הרשאה אליה, או שאין חיבור לרשת.', 'חזרה לבית', 'backHome'); $('backHome').onclick = function () { J.go('home'); }; return; }
+      if (!a) { m.innerHTML = J.emptyBox('🔍', 'הביקורת לא נמצאה', 'אולי אין לכם הרשאה אליה, או שאין חיבור לרשת.', 'חזרה לבית', 'backHome'); $('backHome').onclick = function () { J.go('home'); }; return; }
       if (a.status === 'draft' && a.created_by === uid()) { J.go('audit', id); return; }
       if (isT(a)) { T().report(m, a); return; }
       if (isM(a)) { M().report(m, a); return; }
@@ -917,7 +976,7 @@
     m.querySelectorAll('.thumb').forEach(function (t) { t.onclick = function () { F = null; viewPhoto(t.dataset.path, false); }; });
   }
   function copy(text) {
-    var done = function () { toast('הסיכום הועתק. הדבק בוואטסאפ'); };
+    var done = function () { toast('הסיכום הועתק. הדביקו בוואטסאפ'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     function fallback() { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('ההעתקה נכשלה'); } t.remove(); }
   }
@@ -977,7 +1036,7 @@
     q = defTab === 'open' ? q.order('created_at', { ascending: false }) : q.order('closed_at', { ascending: false }).limit(30);
     q.then(function (r) {
       var el = $('dList'); if (!el) return;
-      if (r.error) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ונסה שוב.', '', ''); return; }
+      if (r.error) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסו שוב.', '', ''); return; }
       var rows = r.data || [], t = today();
       // changes still waiting on the phone
       var pend = {}; defq().forEach(function (o) { pend[o.id] = o; });
@@ -989,7 +1048,7 @@
           (d.category ? ' · ' + esc(d.category) : '') + (d.owner ? ' · ' + esc(d.owner) : '') + (d.due_date ? ' · יעד ' + dm(d.due_date) : '') + (late ? ' · <span class="bad-t">באיחור</span>' : '') +
           (d.status === 'done' && d.closed_at ? ' · נסגר ' + dm(d.closed_at) : '') + '</small></div>' +
           (d.status === 'open' ? (p ? '<span class="pill">📱 ממתין</span>' : '<button class="btn btn-sm" data-fix="' + d.id + '">✓ טופל</button>') :
-            (J.isAdmin() ? '<button class="btn btn-sm btn-line" data-re="' + d.id + '">↺ פתח מחדש</button>' : '<span class="pill pill-ok">טופל</span>')) + '</div>' +
+            (J.isAdmin() ? '<button class="btn btn-sm btn-line" data-re="' + d.id + '">↺ פתיחה מחדש</button>' : '<span class="pill pill-ok">טופל</span>')) + '</div>' +
           ((d.photo_path || d.close_photo_path) ? '<div class="thumbs">' + [d.photo_path, d.close_photo_path].filter(Boolean).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" alt="תמונה">'; }).join('') + '</div>' : '') +
           (d.source_audit_id ? '<button class="link" data-src="' + d.source_audit_id + '">מתוך ביקורת ←</button>' : '') + '</div>';
       }).join('') + '</div>';
@@ -1013,7 +1072,7 @@
     J.sheet('<h3>✓ טופל</h3><p>' + esc(d.text) + '</p>' +
       '<label class="btn btn-line cam-wide">📷 צרף תמונה של התיקון (לא חובה)<input type="file" accept="image/*" capture="environment" id="cfPh" hidden></label>' +
       '<div id="cfPrev" class="thumbs"></div>' +
-      '<div class="stack"><button class="btn btn-primary" id="cfOk">✓ סמן שטופל</button><button class="btn btn-ghost" id="cfNo">ביטול</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="cfOk">✓ סימון שטופל</button><button class="btn btn-ghost" id="cfNo">ביטול</button></div>');
     $('cfNo').onclick = J.closeSheet;
     $('cfPh').onchange = function () {
       var f = this.files && this.files[0]; if (!f) return;
@@ -1041,11 +1100,11 @@
       '<label class="field"><span>מה צריך לתקן</span><textarea class="input ta" id="ndText" rows="2"></textarea></label>' +
       '<label class="field"><span>אחראי</span><input class="input" id="ndOwner" placeholder="לא חובה"></label>' +
       '<label class="field"><span>תאריך יעד</span><input class="input" type="date" id="ndDue"></label>' +
-      '<div class="stack"><button class="btn btn-primary" id="ndOk">הוסף ליקוי</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="ndOk">הוספת ליקוי</button></div>');
     document.querySelectorAll('#ndBr .chip').forEach(function (c) { c.onclick = function () { bid = c.dataset.b; document.querySelectorAll('#ndBr .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); }; });
     setTimeout(function () { $('ndText').focus(); }, 60);
     $('ndOk').onclick = function () {
-      var t = $('ndText').value.trim(); if (!t) { toast('כתוב מה צריך לתקן'); return; }
+      var t = $('ndText').value.trim(); if (!t) { toast('כתבו מה צריך לתקן'); return; }
       var id = uuid();
       queueDefect({ op: 'insert', id: id, row: { id: id, branch_id: bid, text: t, owner: $('ndOwner').value.trim() || null, due_date: $('ndDue').value || null, created_by: uid() } });
       J.closeSheet(); toast('הליקוי נוסף');

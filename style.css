@@ -694,3 +694,26 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 .trpath { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .trn > summary::before { transition: none; } }
 #tree [hidden], #trNone[hidden] { display: none !important; }
+
+/* ===== 04/12: compact audit rows (all users) and lean view (branch manager only) ===== */
+.items:has(.it.cmp) { gap: 6px; }
+.it.cmp { padding: 8px 10px; }
+.it.cmp .crow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; }
+.it.cmp .il { margin: 0; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 15px; line-height: 1.3; }
+.it.cmp .il .lim { font-size: 12.5px; font-weight: 600; }
+.it.cmp .csegs { display: flex; gap: 4px; }
+.it.cmp .seg { min-height: 44px; width: 42px; padding: 0; font-size: 18px; border-radius: 9px; }
+.it.cmp .seg.na { font-size: 18px; }
+.it.cmp .ctemp .tin { width: 64px; height: 44px; font-size: 17px; padding: 0 4px; }
+.it.cmp .cam { width: 38px; height: 44px; font-size: 17px; }
+.it.cmp .iact { margin-top: 6px; }
+.it.cmp .link { margin-top: 0; }
+.lsub { margin: -8px 0 14px; }
+.lbig { min-height: 76px; flex-direction: column; gap: 2px; line-height: 1.25; font-size: 19px; }
+.lbig small { font-weight: 500; font-size: 13.5px; opacity: .85; }
+details.xmore { margin: 10px 0 4px; }
+details.xmore > summary { cursor: pointer; color: var(--gold); font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: center; list-style: none; }
+details.xmore > summary::-webkit-details-marker { display: none; }
+details.xmore > summary::after { content: ' ▾'; margin-inline-start: 6px; }
+details.xmore[open] > summary::after { content: ' ▴'; }
+@media print { details.xmore > summary { display: none; } #xWa { display: none; } }
