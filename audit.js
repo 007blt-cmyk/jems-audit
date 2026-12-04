@@ -406,6 +406,7 @@
       var startAt = (row.data.open_defects || []).length && !row.data.defects_seen ? -1 : (row.data.last_dept || 0);
       F = { row: row, dept: startAt };
       renderForm();
+      if (F.dept > 0) setTimeout(function () { if (F) scrollToDept(F.dept, true); }, 0);
     });
   }
   function depts() { return F.row.dept_snap.depts; }
@@ -424,7 +425,7 @@
     var strip = (hasDef ? '<button class="dchip' + (F.dept === -1 ? ' on' : '') + '" data-d="-1"><span>🔁</span><b>ליקויים</b><small>' + defDoneCount() + '/' + row.data.open_defects.length + '</small></button>' : '') +
       depts().map(function (d, i) {
         var x = res.depts[d.id] || {};
-        var cls = 'dchip' + (i === F.dept ? ' on' : '') + (x.answered === x.total ? ' done' : '') + (x.bad ? ' has-bad' : '');
+        var cls = 'dchip' + (i === F.dept ? ' on' : '') + (x.answered === x.total ? ' done' : '') + (x.bad ? ' has-bad' : '') + (skipped(i, x) ? ' skip' : '');
         return '<button class="' + cls + '" data-d="' + i + '"><span>' + esc(d.icon || '•') + '</span><b>' + esc(d.name) + '</b><small>' + (x.answered === x.total ? '✓' : x.answered + '/' + x.total) + '</small>' + (focusLeft(d) ? '<i class="fdot" aria-label="יש כאן סעיפים שלא נבדקו בפעם הקודמת"></i>' : '') + '</button>';
       }).join('');
     m.innerHTML =
@@ -440,12 +441,42 @@
     document.querySelectorAll('.dchip').forEach(function (c) { c.onclick = function () { setDept(Number(c.dataset.d)); }; });
     var on = document.querySelector('.dchip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
     renderBody();
+    document.documentElement.style.setProperty('--dtop', Math.round(stickTop()) + 'px');
   }
+  // continuous form (04/12): all departments in one scroll. The chips jump; the defects step stays separate.
   function setDept(i) {
+    var wasDefects = F.dept === -1;
     F.dept = i;
     if (i >= 0) { F.row.data.last_dept = i; }
-    renderForm(); window.scrollTo(0, 0);
+    if (i === -1 || wasDefects || !$('ds-0')) { renderForm(); if (i > 0) scrollToDept(i, true); else window.scrollTo(0, 0); return; }
+    markChip(i); scrollToDept(i);
   }
+  function stickTop() {
+    var tb = document.querySelector('.topbar'), st = $('dstrip');
+    return (tb ? tb.getBoundingClientRect().height : 0) + (st ? st.getBoundingClientRect().height : 0);
+  }
+  function scrollToDept(i, instant) {
+    var sec = $('ds-' + i); if (!sec) return;
+    F.jumping = Date.now();
+    window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - stickTop() + 1, behavior: instant ? 'auto' : 'smooth' });
+  }
+  function markChip(i) {
+    document.querySelectorAll('.dchip').forEach(function (c) { c.classList.toggle('on', Number(c.dataset.d) === i); });
+    var on = document.querySelector('.dchip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    refreshChrome();
+  }
+  // a department we already scrolled past that still has unanswered items gets a red counter
+  function skipped(i, x) { return F.dept >= 0 && i < F.dept && x && x.answered < x.total; }
+  function onFormScroll() {
+    if (!F || F.dept === -1 || !$('ds-0') || !document.body.classList.contains('in-form')) return;
+    var line = stickTop() + 24, cur = 0;
+    depts().forEach(function (d, i) { var s = $('ds-' + i); if (s && s.getBoundingClientRect().top <= line) cur = i; });
+    if (cur !== F.dept) {
+      if (F.jumping && Date.now() - F.jumping < 900) return;
+      F.dept = cur; F.row.data.last_dept = cur; markChip(cur);
+    }
+  }
+  window.addEventListener('scroll', function () { if (onFormScroll.t) return; onFormScroll.t = setTimeout(function () { onFormScroll.t = 0; onFormScroll(); }, 80); }, { passive: true });
   function refreshChrome() {
     // light refresh without redrawing the open department
     var res = compute(F.row);
@@ -455,10 +486,10 @@
     depts().forEach(function (d, i) {
       var c = document.querySelector('.dchip[data-d="' + i + '"]'); if (!c) return;
       var x = res.depts[d.id];
-      c.classList.toggle('done', x.answered === x.total); c.classList.toggle('has-bad', x.bad > 0);
-      c.querySelector('small').textContent = x.answered === x.total ? '✓' : x.answered + '/' + x.total;
+      c.classList.toggle('done', x.answered === x.total); c.classList.toggle('has-bad', x.bad > 0); c.classList.toggle('skip', skipped(i, x));
+      c.querySelector('small').textContent = x.answered === x.total ? '✓' : skipped(i, x) ? '⚠️ ' + (x.total - x.answered) : x.answered + '/' + x.total;
+      var hs = $('deptScore-' + i); if (hs) hs.innerHTML = secScore(x);
     });
-    var hs = $('deptScore'); if (hs && F.dept >= 0) hs.innerHTML = deptScoreHtml(res.depts[depts()[F.dept].id]);
     var dc = document.querySelector('.dchip[data-d="-1"] small'); if (dc) dc.textContent = defDoneCount() + '/' + F.row.data.open_defects.length;
   }
   function deptScoreHtml(x) {
@@ -470,41 +501,51 @@
   function renderBody() {
     var el = $('fbody');
     if (F.dept === -1) { renderDefectStep(el); return; }
-    var d = depts()[F.dept]; if (!d) { F.dept = 0; d = depts()[0]; }
+    if (!depts()[F.dept]) F.dept = 0;
+    el.innerHTML = depts().map(function (d, i) { return '<section class="dsec" id="ds-' + i + '" data-di="' + i + '">' + sectionHtml(d, i) + '</section>'; }).join('') +
+      '<div class="fnav one"><button class="btn btn-primary" id="endD">סיום הביקורת</button></div>';
+    depts().forEach(function (d, i) { bindSection(i); });
+    $('endD').onclick = openFinish;
+    loadThumbs(el);
+  }
+  function sectionHtml(d, i) {
     var res = compute(F.row);
     var note = (F.row.data.depts[d.id] || {}).note || '';
-    el.innerHTML = '<div class="dhead"><h2>' + esc(d.icon || '') + ' ' + esc(d.name) + '</h2><span id="deptScore">' + deptScoreHtml(res.depts[d.id]) + '</span></div>' +
-      (allOkIds(d).length ? '<button class="btn btn-line" id="allOk">↺ ביטול "הכל תקין"</button>' : '<button class="btn btn-soft" id="allOk">✓ הכל תקין במחלקה</button>') +
+    return '<div class="dhead"><h2>' + esc(d.icon || '') + ' ' + esc(d.name) + '</h2>' +
+      (allOkIds(d).length ? '<button class="btn btn-sm btn-line" data-allok="' + i + '">↺ ביטול "הכל תקין"</button>' : '<button class="btn btn-sm btn-soft" data-allok="' + i + '">✓ הכל תקין</button>') +
+      '<span id="deptScore-' + i + '">' + secScore(res.depts[d.id]) + '</span></div>' +
       '<div class="items">' + d.items.map(itemHtml).join('') + '</div>' +
-      '<label class="field"><span>הערה למחלקה</span><textarea class="input ta" id="deptNote" rows="2" placeholder="לא חובה">' + esc(note) + '</textarea></label>' +
-      '<div class="fnav">' +
-      (F.dept > 0 || (F.row.data.open_defects || []).length ? '<button class="btn btn-line" id="prevD">→ הקודמת</button>' : '<span></span>') +
-      (F.dept < depts().length - 1 ? '<button class="btn btn-primary" id="nextD">הבאה ←</button>' : '<button class="btn btn-primary" id="endD">סיום הביקורת</button>') +
-      '</div>';
-    $('allOk').onclick = function () {
+      '<label class="field"><span>הערה ל' + esc(d.name) + '</span><textarea class="input ta" data-note="' + i + '" rows="2" placeholder="לא חובה">' + esc(note) + '</textarea></label>';
+  }
+  // in the sticky title a score shows only once there is one, so an empty chip is not mistaken for a button
+  function secScore(x) { return x && x.score != null ? deptScoreHtml(x) : ''; }
+  function renderSection(i) {
+    var sec = $('ds-' + i); if (!sec) return;
+    sec.innerHTML = sectionHtml(depts()[i], i); bindSection(i); loadThumbs(sec);
+  }
+  function bindSection(i) {
+    var sec = $('ds-' + i), d = depts()[i];
+    sec.querySelector('[data-allok]').onclick = function () {
       var dd = F.row.data.depts[d.id] = F.row.data.depts[d.id] || {};
       var undo = allOkIds(d);
       if (undo.length) {
         // undo: clear only what "all ok" marked and nobody changed since
         undo.forEach(function (id) { var r = F.row.data.items[id]; if (r) { r.r = null; } });
         dd.allok = [];
-        save(F.row); renderBody(); refreshChrome(); toast('בוטל. ' + undo.length + ' סעיפים חזרו ללא סימון'); return;
+        save(F.row); renderSection(i); refreshChrome(); toast('בוטל. ' + undo.length + ' סעיפים חזרו ללא סימון'); return;
       }
       var n = 0, ids = [];
       d.items.forEach(function (it) { if (it.kind === 'check' && !itemResult(it, F.row.data.items[it.id])) { rec(it.id).r = 'ok'; ids.push(it.id); n++; } });
       if (!n) { toast('כל הסעיפים כבר סומנו'); return; }
       dd.allok = ids;
-      save(F.row); renderBody(); refreshChrome();
+      save(F.row); renderSection(i); refreshChrome();
       var temps = d.items.filter(function (it) { return it.kind === 'temp' && !itemResult(it, F.row.data.items[it.id]); }).length;
       toast(n + ' סומנו תקין' + (temps ? ' · נשארו ' + temps + ' מדידות טמפרטורה' : ''));
     };
-    $('deptNote').onchange = function () { (F.row.data.depts[d.id] = F.row.data.depts[d.id] || {}).note = this.value.trim(); save(F.row); };
-    var pv = $('prevD'); if (pv) pv.onclick = function () { setDept(F.dept > 0 ? F.dept - 1 : -1); };
-    var nx = $('nextD'); if (nx) nx.onclick = function () { setDept(F.dept + 1); };
-    var en = $('endD'); if (en) en.onclick = openFinish;
-    bindItems(el, d);
-    loadThumbs(el);
+    sec.querySelector('[data-note]').onchange = function () { (F.row.data.depts[d.id] = F.row.data.depts[d.id] || {}).note = this.value.trim(); save(F.row); };
+    bindItems(sec, d);
   }
+  function deptOfItem(id) { return depts().find(function (d) { return d.items.some(function (x) { return x.id === id; }); }); }
   function allOkIds(d) {
     var dd = F.row.data.depts[d.id] || {};
     return (dd.allok || []).filter(function (id) { var r = F.row.data.items[id]; return r && r.r === 'ok'; });
@@ -541,7 +582,7 @@
     var el = $('it-' + it.id); if (!el || !el.parentNode) return;
     var tmp = document.createElement('div'); tmp.innerHTML = itemHtml(it);
     var n = tmp.firstChild; el.replaceWith(n);
-    bindItems(n, depts()[F.dept]); loadThumbs(n);
+    bindItems(n, deptOfItem(it.id)); loadThumbs(n);
   }
   function bindItems(root, d) {
     var find = function (id) { return d.items.find(function (x) { return x.id === id; }); };
@@ -595,7 +636,7 @@
     };
     var lg = $('flLong'); if (lg) lg.onclick = function () {
       var v = read(); if (!v) return;
-      var d = depts()[F.dept];
+      var d = deptOfItem(it.id);
       var id = uuid();
       r.flag = { text: v.text, owner: v.owner, long: true, defect_id: id };
       save(F.row); // the audit goes to the cloud before the defect that points to it
@@ -721,11 +762,13 @@
       J.sheet('<div class="photo-full">' + (u ? '<img src="' + esc(u) + '" alt="תמונה">' : '<p class="muted">התמונה לא זמינה כרגע.</p>') + '</div>' +
         (canDelete && F ? '<button class="btn btn-ghost" id="phDel">🗑️ הסרת תמונה</button>' : ''));
       var d = $('phDel'); if (d) d.onclick = function () {
+        var hit = [];
         Object.keys(F.row.data.items).forEach(function (k) {
-          var r = F.row.data.items[k]; if (r.photos) r.photos = r.photos.filter(function (p) { return p !== path; });
+          var r = F.row.data.items[k]; if (r.photos && r.photos.indexOf(path) >= 0) { r.photos = r.photos.filter(function (p) { return p !== path; }); hit.push(k); }
         });
         setPhotoq(photoq().filter(function (p) { return p !== path; })); idbDel(path);
-        save(F.row); J.closeSheet(); renderBody();
+        save(F.row); J.closeSheet();
+        hit.forEach(function (k) { var d = deptOfItem(k); if (d) redrawItem(d.items.find(function (x) { return x.id === k; })); });
       };
     });
   }

@@ -687,3 +687,13 @@ details.xmore > summary::-webkit-details-marker { display: none; }
 details.xmore > summary::after { content: ' ▾'; margin-inline-start: 6px; }
 details.xmore[open] > summary::after { content: ' ▴'; }
 @media print { details.xmore > summary { display: none; } #xWa { display: none; } }
+
+/* ---------- continuous form (04/12) ---------- */
+.dsec { scroll-margin-top: 130px; }
+.dsec + .dsec { margin-top: 18px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.dsec .dhead { position: sticky; top: var(--dtop, 126px); z-index: 4; background: var(--bg); margin: 0 -16px 10px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.dsec .dhead h2 { font-size: 18px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsec .dhead .btn-sm { flex: none; min-height: 44px; }
+.fnav.one { grid-template-columns: 1fr; margin-top: 18px; }
+.dchip.skip { border-color: var(--bad); }
+.dchip.skip small { color: var(--bad); font-weight: 800; }
