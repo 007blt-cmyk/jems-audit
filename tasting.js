@@ -108,7 +108,7 @@
       '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="tscore"><span>ציון מנות</span><b class="t-' + tone5(res.score5, col5(row)) + '" id="tScore">' + fmt1(res.score5) + '</b><small>מתוך 5</small></div>' +
       (ds.length ? '<div class="dishes">' + ds.map(function (x, i) { return dishHtml(x, i, res); }).join('') + '</div>' : quickStart(row)) +
-      '<button class="btn btn-line addish" id="tAdd">＋ הוסף מנה</button>' +
+      '<button class="btn btn-line addish" id="tAdd">＋ הוספת מנה</button>' +
       '<label class="field"><span>📝 סיכום בשורה אחת</span><input class="input" id="tSum" value="' + esc(row.data.summary || '') + '" placeholder="לא חובה"></label>' +
       '<button class="btn btn-primary" id="tEnd">💾 סיום הבדיקה</button>';
     $('tBack').onclick = function () { J.go('home'); };
@@ -122,7 +122,7 @@
   // empty form: fixed dishes of this branch as one-tap chips
   function quickStart(row) {
     var fx = sortDishes((LIB || []).filter(function (d) { return !d.hidden && d.fixed && inBranch(d, row.branch_id); }));
-    return '<div class="empty"><div class="ico">🍽️</div><b>עוד אין מנות בבדיקה</b><p>' + (fx.length ? 'המנות הקבועות של הסניף. לחיצה מוסיפה.' : 'הוסף מנה מהספרייה, או כתוב שם חופשי.') + '</p></div>' +
+    return '<div class="empty"><div class="ico">🍽️</div><b>עוד אין מנות בבדיקה</b><p>' + (fx.length ? 'המנות הקבועות של הסניף. לחיצה מוסיפה.' : 'הוסיפו מנה מהספרייה, או כתבו שם חופשי.') + '</p></div>' +
       (fx.length ? '<div class="chips center-chips">' + fx.map(function (d) { return '<button class="chip" data-quick="' + d.id + '">⭐ ' + esc(d.name) + '</button>'; }).join('') + '</div>' : '');
   }
   function dishHtml(x, i, res) {
@@ -170,7 +170,7 @@
     if (a.ref_photo) {
       var last = (x.photos || [])[x.photos ? x.photos.length - 1 : 0];
       h += '<div class="refpair"><figure><img class="thumb big" data-path="' + esc(a.ref_photo) + '" alt="תמונת ייחוס"><figcaption>ייחוס</figcaption></figure>' +
-        '<figure>' + (last ? '<img class="thumb big" data-path="' + esc(last) + '" data-dish="' + x.id + '" alt="מה שהוגש">' : '<label class="thumb big ph" aria-label="צלם את המנה">📷<input type="file" accept="image/*" capture="environment" data-photo="' + x.id + '" hidden></label>') + '<figcaption>מה שהוגש</figcaption></figure></div>';
+        '<figure>' + (last ? '<img class="thumb big" data-path="' + esc(last) + '" data-dish="' + x.id + '" alt="מה שהוגש">' : '<label class="thumb big ph" aria-label="צילום המנה">📷<input type="file" accept="image/*" capture="environment" data-photo="' + x.id + '" hidden></label>') + '<figcaption>מה שהוגש</figcaption></figure></div>';
     }
     return h + '</div>';
   }
@@ -253,7 +253,7 @@
   // ---------- add a dish: library search or a free name ----------
   function openPicker() {
     var bid = TF.row.branch_id;
-    J.sheet('<h3>＋ הוסף מנה</h3>' +
+    J.sheet('<h3>＋ הוספת מנה</h3>' +
       '<label class="field"><span>חיפוש בספרייה או שם חופשי</span><input class="input" id="pkQ" placeholder="למשל: המבורגר" autocomplete="off"></label>' +
       '<div id="pkList" class="pick"><div class="loading"><span class="spin"></span></div></div>');
     var q = $('pkQ');
@@ -268,7 +268,7 @@
         if (c !== cat) { html += '<div class="lbl pkcat">' + esc(c) + '</div>'; cat = c; }
         html += '<button class="item tap" data-pk="' + d.id + '"><div class="t"><b>' + esc(d.name) + '</b><small>' + esc([d.fixed ? d.category : '', money((d.prices || {})[bid]), hasAdv(d.advanced) ? 'עם פירוט' : ''].filter(Boolean).join(' · ')) + '</small></div><span class="go">＋</span></button>';
       });
-      if (!list.length && !t) html = J.emptyBox('📚', 'הספרייה ריקה לסניף הזה', 'כתוב שם חופשי למעלה. מנהל-על מוסיף מנות במסך "ספריית מנות".', '', '');
+      if (!list.length && !t) html = J.emptyBox('📚', 'הספרייה ריקה לסניף הזה', 'כתבו שם חופשי למעלה. מנהל-על מוסיף מנות במסך "ספריית מנות".', '', '');
       $('pkList').innerHTML = '<div class="list">' + html + '</div>';
       var f = $('pkFree'); if (f) f.onclick = function () { addDish(null, t); };
       document.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { addDish(LIB.find(function (d) { return d.id === b.dataset.pk; }), null); }; });
@@ -302,7 +302,7 @@
     }).catch(function (e) {
       if (cam) cam.classList.remove('busy');
       var m = (e && e.message) || '';
-      toast(m === 'big' ? 'התמונה גדולה מדי. נסה שוב.' : m === 'nostore' ? 'אין מקום בטלפון ואין קליטה. נסה שוב כשיש קליטה.' : 'התמונה לא נשמרה. נסה שוב.');
+      toast(m === 'big' ? 'התמונה גדולה מדי. נסו שוב.' : m === 'nostore' ? 'אין מקום בטלפון ואין קליטה. נסו שוב כשיש קליטה.' : 'התמונה לא נשמרה. נסו שוב.');
     });
   }
   function dropPhoto(p) { I.setPhotoq(I.photoq().filter(function (x) { return x !== p; })); I.idbDel(p); }
@@ -320,7 +320,7 @@
   // ---------- finish ----------
   function openFinish() {
     var row = TF.row, res = compute(row), ds = row.data.dishes;
-    if (!ds.length) { toast('הוסף לפחות מנה אחת'); return; }
+    if (!ds.length) { toast('הוסיפו לפחות מנה אחת'); return; }
     var missing = res.total - res.answered, cl = col5(row);
     var empty = ds.filter(function (x) { return !res.dishes[x.id].answered; }).length;
     J.sheet('<h3>סיום בדיקת המנות</h3>' +
@@ -328,8 +328,8 @@
       (missing ? '<div class="notice">' + missing + ' דירוגים חסרים' + (empty ? ' · ' + empty + ' מנות בלי דירוג בכלל, ולא ייכנסו לציון' : '') + '.</div>' : '<div class="notice ok">כל המנות דורגו 👏</div>') +
       '<label class="field"><span>📝 סיכום בשורה אחת</span><input class="input" id="fSum" value="' + esc(row.data.summary || '') + '" placeholder="לא חובה"></label>' +
       '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיים ושמור</button>' +
-      '<button class="btn btn-line" id="fPart">⏹️ סגור בלי להשלים</button>' +
-      '<button class="btn btn-ghost" id="fCont">המשך לבדוק</button></div>');
+      '<button class="btn btn-line" id="fPart">⏹️ סגירה בלי להשלים</button>' +
+      '<button class="btn btn-ghost" id="fCont">המשיכו לבדוק</button></div>');
     function keep() { row.data.summary = $('fSum').value.trim(); }
     $('fCont').onclick = function () { keep(); save(row); J.closeSheet(); var s = $('tSum'); if (s) s.value = row.data.summary; };
     $('fDone').onclick = function () {
@@ -469,8 +469,8 @@
       return (LV.hidden ? d.hidden : !d.hidden) && (!LV.br || inBranch(d, LV.br)) && (!tl || (d.name + ' ' + (d.category || '')).toLowerCase().indexOf(tl) >= 0);
     }));
     if (!list.length) {
-      el.innerHTML = (LIB || []).length ? J.emptyBox('🔎', 'לא נמצאו מנות', 'נסה חיפוש אחר, או בחר "כל הסניפים".', '', '')
-        : J.emptyBox('📚', 'הספרייה ריקה', J.isAdmin() ? 'הוסף מנה ראשונה בכפתור ＋ מנה למעלה.' : 'מנהל-על מוסיף את המנות.', '', '');
+      el.innerHTML = (LIB || []).length ? J.emptyBox('🔎', 'לא נמצאו מנות', 'נסו חיפוש אחר, או בחרו "כל הסניפים".', '', '')
+        : J.emptyBox('📚', 'הספרייה ריקה', J.isAdmin() ? 'הוסיפו מנה ראשונה בכפתור ＋ מנה למעלה.' : 'מנהל-על מוסיף את המנות.', '', '');
       return;
     }
     var html = '', cat = null;
@@ -506,10 +506,10 @@
         '<label class="field"><span>מעלות</span><input class="input" inputmode="decimal" id="eTemp" value="' + esc(tVal) + '" placeholder="לא חובה, למשל 65"></label>' +
         '<label class="field"><span>משקל או גודל</span><input class="input" id="eSize" value="' + esc(a.size || '') + '" placeholder="למשל: 200 גרם"></label>' +
         '<label class="field"><span>הערות הגשה</span><textarea class="input ta" id="ePres" rows="2" placeholder="למשל: רוטב בצד, צ\'יפס בסלסלה">' + esc(a.presentation || '') + '</textarea></label>' +
-        '<label class="btn btn-line cam-wide">📷 ' + (a.ref_photo || refBlob ? 'החלף תמונת ייחוס' : 'הוסף תמונת ייחוס') + '<input type="file" accept="image/*" id="eRef" hidden></label>' +
+        '<label class="btn btn-line cam-wide">📷 ' + (a.ref_photo || refBlob ? 'החלפת תמונת ייחוס' : 'הוספת תמונת ייחוס') + '<input type="file" accept="image/*" id="eRef" hidden></label>' +
         '<div class="thumbs" id="eRefPrev">' + (refBlob ? '<img class="thumb big" src="' + URL.createObjectURL(refBlob) + '" alt="תמונת ייחוס">' : a.ref_photo ? '<img class="thumb big" data-path="' + esc(a.ref_photo) + '" alt="תמונת ייחוס">' : '') + '</div>' +
         '</details>' +
-        '<div class="stack"><button class="btn btn-primary" id="eSave">💾 שמור מנה</button>' + (isNew ? '' : '<button class="btn btn-ghost danger-t" id="eDel">🗑️ מחק מהספרייה</button>') + '</div>');
+        '<div class="stack"><button class="btn btn-primary" id="eSave">💾 שמירת מנה</button>' + (isNew ? '' : '<button class="btn btn-ghost danger-t" id="eDel">🗑️ מחיקה מהספרייה</button>') + '</div>');
       I.loadThumbs($('sheet'));
       document.querySelectorAll('#eBr .chip').forEach(function (c) {
         c.onclick = function () { read(); var i = d.branch_ids.indexOf(c.dataset.b); if (i >= 0) d.branch_ids.splice(i, 1); else d.branch_ids.push(c.dataset.b); draw(); };
@@ -534,7 +534,7 @@
     }
     function saveIt() {
       read();
-      if (!d.name) { toast('כתוב שם למנה'); $('eName').focus(); return; }
+      if (!d.name) { toast('כתבו שם למנה'); $('eName').focus(); return; }
       if (!navigator.onLine) { toast('אין קליטה. עריכת הספרייה דורשת חיבור.'); return; }
       Object.keys(d.prices).forEach(function (k) { if (d.branch_ids.indexOf(k) < 0) delete d.prices[k]; });
       var btn = $('eSave'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> שומר…';
@@ -549,11 +549,11 @@
       }).then(function () {
         J.closeSheet(); toast(isNew ? 'המנה נוספה' : 'המנה נשמרה');
         loadLib(true).then(drawLib);
-      }).catch(function () { btn.disabled = false; btn.textContent = '💾 שמור מנה'; toast('השמירה לא הצליחה. נסה שוב.'); });
+      }).catch(function () { btn.disabled = false; btn.textContent = '💾 שמירת מנה'; toast('השמירה לא הצליחה. נסו שוב.'); });
     }
     function delIt() {
       J.sheet('<h3>למחוק את ' + esc(d.name) + '?</h3><p class="muted">המנה תימחק מהספרייה. בדיקות שמורות לא ישתנו, כי הן שומרות עותק של המנה. אם רק הורדתם אותה מהתפריט, עדיף "מוסתרת".</p>' +
-        '<div class="stack"><button class="btn btn-danger" id="yDel">🗑️ מחק</button><button class="btn btn-ghost" id="nDel">ביטול</button></div>');
+        '<div class="stack"><button class="btn btn-danger" id="yDel">🗑️ מחיקה</button><button class="btn btn-ghost" id="nDel">ביטול</button></div>');
       $('nDel').onclick = draw;
       $('yDel').onclick = function () {
         sb.from('dishes').delete().eq('id', d.id).then(function (r) {

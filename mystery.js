@@ -88,7 +88,7 @@
 
   // ---------- start an internal visit ----------
   function summaryLine() {
-    var t = tpl(); if (!t.stages) return 'התבנית לא נטענה. התחבר לרשת ונסה שוב.';
+    var t = tpl(); if (!t.stages) return 'התבנית לא נטענה. התחברו לרשת ונסה שוב.';
     var n = 0; t.stages.forEach(function (s) { n += s.items.length; });
     return t.stages.length + ' שלבים · ' + n + ' סעיפים · זמנים, מחירים ושאלת בירה';
   }
@@ -103,7 +103,7 @@
   }
   function start(bid) {
     var t = tpl();
-    if (!t.stages) { toast('תבנית הלקוח הסמוי לא נטענה. התחבר לרשת ונסה שוב.'); J.closeSheet(); return; }
+    if (!t.stages) { toast('תבנית הלקוח הסמוי לא נטענה. התחברו לרשת ונסה שוב.'); J.closeSheet(); return; }
     var qs = t.beer_questions || [];
     var pick = function (idx) {
       var row = {
@@ -136,7 +136,7 @@
   }
   function offerDiscreet() {
     J.sheet('<h3>🕶️ מצב דיסקרטי</h3><p class="muted">בזמן הביקור: מסך כהה ומינימלי, רק זמנים' + (MF.guest ? '' : ', צילום') + ' והערה מהירה. את הדירוג המלא ממלאים אחרי היציאה.</p>' +
-      '<div class="stack"><button class="btn btn-primary" id="dGo">🕶️ התחל במצב דיסקרטי</button><button class="btn btn-ghost" id="dNo">אמלא רגיל</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="dGo">🕶️ התחלה במצב דיסקרטי</button><button class="btn btn-ghost" id="dNo">אמלא רגיל</button></div>');
     $('dGo').onclick = function () { J.closeSheet(); discreet(); };
     $('dNo').onclick = J.closeSheet;
   }
@@ -233,14 +233,14 @@
     var q = snap(row).beer_q; if (!q) return '<p class="muted small">אין שאלת בירה בתבנית.</p>';
     return '<div class="bq"><div class="lbl">שאל את איש השירות, בטבעיות:</div><b>"' + esc(q.q) + '"</b>' +
       '<details><summary>נקודות המפתח לתשובה טובה</summary><p>' + esc(q.key) + '</p></details>' +
-      '<div class="lbl">דרג את התשובה לפי נקודות המפתח</div></div>';
+      '<div class="lbl">דרגו את התשובה לפי נקודות המפתח</div></div>';
   }
 
   // ----- visit details -----
   function visitHtml(row) {
     var v = row.data.visit || (row.data.visit = {});
     return '<div class="dhead"><h2>📍 פרטי הביקור</h2></div>' +
-      (MF.guest ? '<div class="notice">הביקור מתנהל כמו של אורח רגיל. אל תזדהה ואל תבקש דברים חריגים. הטופס נשמר בטלפון עד השליחה.</div>' +
+      (MF.guest ? '<div class="notice">הביקור מתנהל כמו של אורח רגיל. בלי להזדהות ובלי לבקש דברים חריגים. הטופס נשמר בטלפון עד השליחה.</div>' +
         '<label class="field"><span>השם שלך</span><input class="input" data-vf="guest_name" value="' + esc(row.data.guest_name || '') + '" placeholder="לא חובה" autocomplete="name"></label>' : '') +
       '<div class="mrow2"><label class="field"><span>תאריך</span><input class="input" type="date" data-vk="date" value="' + esc(v.date || '') + '"></label>' +
       '<label class="field"><span>שעה</span><input class="input" type="time" data-vk="time" value="' + esc(v.time || '') + '"></label></div>' +
@@ -270,9 +270,9 @@
     if (!t[id]) { t[id] = new Date().toISOString(); persist(); rerender(); toast('⏱️ ' + hmOf(t[id])); return; }
     var lab = (tlist(row).find(function (x) { return x.id === id; }) || {}).label || '';
     J.sheet('<h3>⏱️ ' + esc(lab) + '</h3><label class="field"><span>השעה שנרשמה</span><input class="input" type="time" id="tIn" value="' + hmOf(t[id]) + '"></label>' +
-      '<div class="stack"><button class="btn btn-primary" id="tSave">💾 שמור שעה</button><button class="btn btn-line" id="tNow">עדכן לעכשיו</button><button class="btn btn-ghost danger-t" id="tDel">🗑️ מחק</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="tSave">💾 שמירת שעה</button><button class="btn btn-line" id="tNow">עדכון לעכשיו</button><button class="btn btn-ghost danger-t" id="tDel">🗑️ מחיקה</button></div>');
     $('tSave').onclick = function () {
-      var v = $('tIn').value; if (!/^\d\d:\d\d$/.test(v)) { toast('בחר שעה'); return; }
+      var v = $('tIn').value; if (!/^\d\d:\d\d$/.test(v)) { toast('בחרו שעה'); return; }
       var d = new Date(t[id]); d.setHours(Number(v.slice(0, 2)), Number(v.slice(3)), 0, 0); t[id] = d.toISOString();
       persist(); J.closeSheet(); rerender();
     };
@@ -323,7 +323,7 @@
         if (c !== cat) { html += '<div class="lbl pkcat">' + esc(c) + '</div>'; cat = c; }
         html += '<button class="item tap" data-pk="' + d.id + '"><div class="t"><b>' + esc(d.name) + '</b>' + (MF.guest ? '' : '<small>' + money((d.prices || {})[bid]) + '</small>') + '</div><span class="go">＋</span></button>';
       });
-      if (!list.length && !t) html = J.emptyBox('📚', 'אין מנות ברשימה', 'כתוב את שם הפריט למעלה.', '', '');
+      if (!list.length && !t) html = J.emptyBox('📚', 'אין מנות ברשימה', 'כתבו את שם הפריט למעלה.', '', '');
       $('pkList').innerHTML = '<div class="list">' + html + '</div>';
       var f = $('pkFree'); if (f) f.onclick = function () { addBill(null, t); };
       document.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { addBill(libList().find(function (d) { return d.id === b.dataset.pk; }), null); }; });
@@ -347,7 +347,7 @@
     var sum = bill.reduce(function (a, x) { return a + (x.paid != null && x.paid !== '' ? Number(x.paid) : 0); }, 0);
     var h = '<label class="field"><span>סכום החשבון · ₪</span><input class="input" inputmode="decimal" id="mTotal" value="' + esc(d.bill_total == null ? '' : d.bill_total) + '" placeholder="הסכום הסופי בחשבון"></label>';
     if (!MF.guest) {
-      h += '<div class="iact"><label class="btn btn-line cam-wide">🧾 ' + ((d.receipt || []).length ? 'צלם שוב את החשבון' : 'צלם את החשבון') + '<input type="file" accept="image/*" capture="environment" data-rcpt="1" hidden></label>' +
+      h += '<div class="iact"><label class="btn btn-line cam-wide">🧾 ' + ((d.receipt || []).length ? 'צילום חוזר של החשבון' : 'צילום החשבון') + '<input type="file" accept="image/*" capture="environment" data-rcpt="1" hidden></label>' +
         '<label class="link gal-link">🖼️ מהגלריה<input type="file" accept="image/*" data-rcpt="1" hidden></label></div>' +
         '<div class="thumbs">' + (d.receipt || []).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" data-kind="receipt" alt="צילום החשבון">'; }).join('') + '</div>';
     }
@@ -452,7 +452,7 @@
       });
     }).catch(function (e) {
       var m = (e && e.message) || '';
-      toast(m === 'big' ? 'התמונה גדולה מדי. נסה שוב.' : m === 'nostore' ? 'אין מקום בטלפון ואין קליטה.' : 'התמונה לא נשמרה. נסה שוב.');
+      toast(m === 'big' ? 'התמונה גדולה מדי. נסו שוב.' : m === 'nostore' ? 'אין מקום בטלפון ואין קליטה.' : 'התמונה לא נשמרה. נסו שוב.');
     });
   }
   function dropPhoto(p) { I.setPhotoq(I.photoq().filter(function (x) { return x !== p; })); I.idbDel(p); }
@@ -487,7 +487,7 @@
       }).join('') + '</div>' +
       '<div class="disc-bar">' + (MF.guest ? '' : '<label class="disc-b" aria-label="צילום">📷<i>' + ((d.photos || []).length || '') + '</i><input type="file" accept="image/*" capture="environment" id="dCam" hidden></label>') +
       '<button class="disc-b" id="dNote" aria-label="הערה מהירה">📝<i>' + ((d.quick || []).length || '') + '</i></button></div>' +
-      '<div class="disc-note" id="dNoteBox" hidden><textarea id="dNoteIn" rows="3" placeholder="הערה קצרה"></textarea><div class="mrow2"><button class="disc-b wide" id="dNoteOk">שמור</button><button class="disc-b wide" id="dNoteNo">ביטול</button></div></div>';
+      '<div class="disc-note" id="dNoteBox" hidden><textarea id="dNoteIn" rows="3" placeholder="הערה קצרה"></textarea><div class="mrow2"><button class="disc-b wide" id="dNoteOk">שמירה</button><button class="disc-b wide" id="dNoteNo">ביטול</button></div></div>';
     $('dExit').onclick = closeDisc;
     el.querySelectorAll('[data-dt]').forEach(function (b) { b.onclick = function () { tapTime(b.dataset.dt, drawDisc); }; });
     var cam = $('dCam'); if (cam) cam.onchange = function () { if (cam.files && cam.files[0]) addPhoto(cam.files[0], 'visit', drawDisc); cam.value = ''; };
@@ -512,8 +512,8 @@
       (missing ? '<div class="notice">' + missing + ' סעיפים בלי תשובה.</div>' : '<div class="notice ok">כל הסעיפים נענו 👏</div>') +
       (res.mismatches ? '<div class="notice bad">❗ ' + mmText(res.mismatches) + ' לספרייה.</div>' : '') +
       '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיים ושמור</button>' +
-      '<button class="btn btn-line" id="fPart">⏹️ סגור בלי להשלים</button>' +
-      '<button class="btn btn-ghost" id="fCont">המשך למלא</button></div>');
+      '<button class="btn btn-line" id="fPart">⏹️ סגירה בלי להשלים</button>' +
+      '<button class="btn btn-ghost" id="fCont">המשיכו למלא</button></div>');
     $('fCont').onclick = J.closeSheet;
     $('fDone').onclick = function () {
       if (res.score10 == null) { toast('עוד לא נענה אף סעיף'); return; }
@@ -673,22 +673,22 @@
     $('lNew').onclick = newLink;
     sb.from('mystery_links').select('*').order('created_at', { ascending: false }).limit(100).then(function (r) {
       var el = $('lkList'); if (!el) return;
-      if (r.error) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ונסה שוב.', '', ''); return; }
+      if (r.error) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסה שוב.', '', ''); return; }
       var rows = r.data || [];
-      if (!rows.length) { el.innerHTML = J.emptyBox('🔗', 'עוד אין קישורים', 'צור קישור, שלח אותו למבקר מבחוץ, והוא ימלא את הטופס מהטלפון. בלי חשבון ובלי ציון.', '＋ קישור לקוח סמוי', 'lNew2'); $('lNew2').onclick = newLink; return; }
+      if (!rows.length) { el.innerHTML = J.emptyBox('🔗', 'עוד אין קישורים', 'צרו קישור, שלחו אותו למבקר מבחוץ, והוא ימלא את הטופס מהטלפון. בלי חשבון ובלי ציון.', '＋ קישור לקוח סמוי', 'lNew2'); $('lNew2').onclick = newLink; return; }
       el.innerHTML = '<div class="list">' + rows.map(function (l) {
         var s = linkState(l);
         return '<div class="item col"><div class="rowx"><div class="t"><b>' + esc(J.branchName(l.branch_id)) + (l.label ? ' · ' + esc(l.label) : '') + '</b><small>' + I.dm(l.valid_from) + ' עד ' + I.dm(l.valid_to) + '</small></div>' +
           '<span class="pill' + (s.k === 'live' ? ' pill-ok' : s.k === 'used' ? '' : ' pill-warn') + '">' + s.t + '</span></div>' +
           '<div class="row3">' + (l.used_at ? (l.audit_id ? '<button class="btn btn-sm" data-rep="' + l.audit_id + '">📄 לדוח</button>' : '') :
-            '<button class="btn btn-sm" data-cp="' + l.token + '">📋 העתק</button><a class="btn btn-sm btn-line" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(inviteText(l)) + '">💬 וואטסאפ</a>' +
-            '<button class="btn btn-sm btn-ghost" data-rm="' + l.id + '">🗑️ בטל</button>') + '</div></div>';
+            '<button class="btn btn-sm" data-cp="' + l.token + '">📋 העתקה</button><a class="btn btn-sm btn-line" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(inviteText(l)) + '">💬 וואטסאפ</a>' +
+            '<button class="btn btn-sm btn-ghost" data-rm="' + l.id + '">🗑️ ביטול</button>') + '</div></div>';
       }).join('') + '</div>';
       el.querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { I.copy(linkUrl(b.dataset.cp)); }; });
       el.querySelectorAll('[data-rep]').forEach(function (b) { b.onclick = function () { J.go('report', b.dataset.rep); }; });
       el.querySelectorAll('[data-rm]').forEach(function (b) {
         b.onclick = function () {
-          J.sheet('<h3>לבטל את הקישור?</h3><p class="muted">מי שקיבל אותו לא יוכל למלא את הטופס.</p><div class="stack"><button class="btn btn-danger" id="yRm">🗑️ בטל קישור</button><button class="btn btn-ghost" id="nRm">חזרה</button></div>');
+          J.sheet('<h3>לבטל את הקישור?</h3><p class="muted">מי שקיבל אותו לא יוכל למלא את הטופס.</p><div class="stack"><button class="btn btn-danger" id="yRm">🗑️ ביטול קישור</button><button class="btn btn-ghost" id="nRm">חזרה</button></div>');
           $('nRm').onclick = J.closeSheet;
           $('yRm').onclick = function () { sb.from('mystery_links').delete().eq('id', b.dataset.rm).is('used_at', null).then(function (r) { J.closeSheet(); toast(r.error ? 'הביטול לא הצליח' : 'הקישור בוטל'); viewLinks(main()); }); };
         };
@@ -697,7 +697,7 @@
   }
   function inviteText(l) {
     return "שלום! מצורף קישור לביקור לקוח סמוי בג'מס " + J.branchName(l.branch_id) + ', בין ' + I.dm(l.valid_from) + ' ל-' + I.dm(l.valid_to) + '.\n' +
-      'פתח את הקישור לפני הביקור, כדי לראות על מה לשים לב. הטופס נשמר בטלפון עד השליחה, ואפשר לשלוח פעם אחת.\n' + linkUrl(l.token);
+      'פתחו את הקישור לפני הביקור, כדי לראות על מה לשים לב. הטופס נשמר בטלפון עד השליחה, ואפשר לשלוח פעם אחת.\n' + linkUrl(l.token);
   }
   function newLink() {
     var bs = S.branches, bid = bs.length === 1 ? bs[0].id : null;
@@ -706,20 +706,20 @@
     J.sheet('<h3>＋ קישור לקוח סמוי</h3><div class="lbl">סניף</div><div class="chips" id="nlBr">' + bs.map(function (b) { return '<button class="chip' + (b.id === bid ? ' on' : '') + '" data-b="' + b.id + '">' + esc(b.name) + '</button>'; }).join('') + '</div>' +
       '<div class="mrow2"><label class="field"><span>מתאריך</span><input class="input" type="date" id="nlFrom" value="' + todayStr() + '"></label><label class="field"><span>עד תאריך</span><input class="input" type="date" id="nlTo" value="' + toS + '"></label></div>' +
       '<label class="field"><span>למי</span><input class="input" id="nlLabel" placeholder="לא חובה, למשל: דנה מהשכונה"></label>' +
-      '<div class="stack"><button class="btn btn-primary" id="nlOk">🔗 צור קישור</button></div><div id="nlOut"></div>');
+      '<div class="stack"><button class="btn btn-primary" id="nlOk">🔗 יצירת קישור</button></div><div id="nlOut"></div>');
     document.querySelectorAll('#nlBr .chip').forEach(function (c) { c.onclick = function () { bid = c.dataset.b; document.querySelectorAll('#nlBr .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); }; });
     $('nlOk').onclick = function () {
       var f = $('nlFrom').value, t = $('nlTo').value;
-      if (!bid) { toast('בחר סניף'); return; }
+      if (!bid) { toast('בחרו סניף'); return; }
       if (!f || !t || t < f) { toast('תאריך הסיום לפני תאריך ההתחלה'); return; }
       if (!navigator.onLine) { toast('אין קליטה. יצירת קישור דורשת חיבור.'); return; }
       var btn = this; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> יוצר…';
       sb.from('mystery_links').insert({ branch_id: bid, valid_from: f, valid_to: t, label: $('nlLabel').value.trim() || null, created_by: I.uid() }).select().single().then(function (r) {
-        if (r.error || !r.data) { btn.disabled = false; btn.textContent = '🔗 צור קישור'; toast('היצירה לא הצליחה. נסה שוב.'); return; }
+        if (r.error || !r.data) { btn.disabled = false; btn.textContent = '🔗 יצירת קישור'; toast('היצירה לא הצליחה. נסו שוב.'); return; }
         var l = r.data, u = linkUrl(l.token);
         btn.remove();
         $('nlOut').innerHTML = '<div class="notice ok">הקישור מוכן. הוא נסגר אחרי שליחה אחת.</div><div class="linkbox ltr">' + esc(u) + '</div>' +
-          '<div class="stack"><button class="btn btn-primary" id="nlCp">📋 העתק קישור</button><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(inviteText(l)) + '">💬 שלח בוואטסאפ</a></div>';
+          '<div class="stack"><button class="btn btn-primary" id="nlCp">📋 העתקת קישור</button><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(inviteText(l)) + '">💬 שליחה בוואטסאפ</a></div>';
         $('nlCp').onclick = function () { I.copy(u); };
         if (J.state.tab === 'mlinks') viewLinks(main());
       });
@@ -758,24 +758,24 @@
     };
     if (!navigator.onLine && saved && saved.form) { go(saved.form); return; }
     sb.rpc('mystery_form', { p_token: token }).then(function (r) {
-      if (r.error) { if (saved && saved.form) { go(saved.form); return; } guestMsg('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ורענן את הדף.'); GUEST = null; return; }
+      if (r.error) { if (saved && saved.form) { go(saved.form); return; } guestMsg('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ורעננו את הדף.'); GUEST = null; return; }
       var f = r.data || {};
       if (f.error) { gErr(f); return; }
       go(f);
-    }, function () { if (saved && saved.form) go(saved.form); else { guestMsg('📡', 'אין חיבור', 'בדוק חיבור לרשת ורענן את הדף.'); GUEST = null; } });
+    }, function () { if (saved && saved.form) go(saved.form); else { guestMsg('📡', 'אין חיבור', 'בדקו חיבור לרשת ורעננו את הדף.'); GUEST = null; } });
   }
   function gErr(f) {
     var m = { used: ['✅', 'הטופס כבר נשלח', 'הקישור הזה כבר שימש לשליחה, ולכן הוא סגור. תודה!'],
-      expired: ['⌛', 'פג תוקף הקישור', 'הקישור היה בתוקף עד ' + (f.valid_to ? f.valid_to.split('-').reverse().join('/') : '') + '. בקש קישור חדש ממי ששלח לך.'],
+      expired: ['⌛', 'פג תוקף הקישור', 'הקישור היה בתוקף עד ' + (f.valid_to ? f.valid_to.split('-').reverse().join('/') : '') + '. בקשו קישור חדש ממי ששלח לך.'],
       not_yet: ['🗓️', 'הקישור עוד לא פעיל', 'אפשר למלא החל מ-' + (f.valid_from ? f.valid_from.split('-').reverse().join('/') : '') + '.'],
-      not_found: ['🔍', 'הקישור לא נמצא', 'אולי הוא בוטל, או שחסר בו חלק. בקש קישור חדש.'] }[f.error] || ['⚠️', 'משהו השתבש', 'נסה שוב מאוחר יותר.'];
+      not_found: ['🔍', 'הקישור לא נמצא', 'אולי הוא בוטל, או שחסר בו חלק. בקשו קישור חדש.'] }[f.error] || ['⚠️', 'משהו השתבש', 'נסו שוב מאוחר יותר.'];
     guestMsg(m[0], m[1], m[2]);
   }
   function guestIntro(f) {
     J.sheet('<h3>🕵️ ביקור לקוח סמוי · ' + esc(f.branch_name || '') + '</h3>' +
-      '<p class="muted">תודה שעזרת לנו! בקר כמו אורח רגיל, אל תזדהה. בזמן הביקור אפשר לעבור למצב דיסקרטי: מסך כהה, רק זמנים והערה מהירה. את השאר ממלאים אחרי היציאה.</p>' +
+      '<p class="muted">תודה שעזרתם לנו! בקרו כמו אורחים רגילים, בלי להזדהות. בזמן הביקור אפשר לעבור למצב דיסקרטי: מסך כהה, רק זמנים והערה מהירה. את השאר ממלאים אחרי היציאה.</p>' +
       '<p class="muted small">בתוקף עד ' + esc((f.valid_to || '').split('-').reverse().join('/')) + '. הטופס נשמר בטלפון ונשלח פעם אחת.</p>' +
-      '<div class="stack"><button class="btn btn-primary" id="gGo">🕶️ התחל במצב דיסקרטי</button><button class="btn btn-ghost" id="gNo">קודם אקרא את הטופס</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="gGo">🕶️ התחלה במצב דיסקרטי</button><button class="btn btn-ghost" id="gNo">קודם אקרא את הטופס</button></div>');
     $('gGo').onclick = function () { J.closeSheet(); discreet(); };
     $('gNo').onclick = J.closeSheet;
   }
@@ -783,10 +783,10 @@
     var row = MF.row, res = compute(row);
     var missing = res.total - res.answered;
     J.sheet('<h3>📨 לשלוח את הטופס?</h3>' + (missing ? '<div class="notice">' + missing + ' סעיפים בלי תשובה. אפשר לחזור ולהשלים, או לשלוח כמו שזה.</div>' : '<div class="notice ok">כל הסעיפים נענו 👏</div>') +
-      '<p class="muted">אחרי השליחה אי אפשר לערוך, והקישור נסגר.</p><div class="stack"><button class="btn btn-primary" id="gSend">📨 שלח</button><button class="btn btn-ghost" id="gBack">חזרה לטופס</button></div>');
+      '<p class="muted">אחרי השליחה אי אפשר לערוך, והקישור נסגר.</p><div class="stack"><button class="btn btn-primary" id="gSend">📨 שליחה</button><button class="btn btn-ghost" id="gBack">חזרה לטופס</button></div>');
     $('gBack').onclick = J.closeSheet;
     $('gSend').onclick = function () {
-      if (!navigator.onLine) { toast('אין קליטה. הטופס שמור בטלפון, שלח כשתחזור הקליטה.'); return; }
+      if (!navigator.onLine) { toast('אין קליטה. הטופס שמור בטלפון, שלחו כשתחזור הקליטה.'); return; }
       var btn = this; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> שולח…';
       var r2 = I.clone(row); packResult(r2);
       var payload = { data: r2.data, dept_snap: r2.dept_snap, result: r2.result, coverage: r2.coverage, not_representative: res.not_representative, started_at: r2.started_at };
@@ -794,14 +794,14 @@
       sb.rpc('submit_mystery', { p_token: MF.token, p_payload: payload }).then(function (r) {
         var out = r.data || {};
         if (r.error || out.error) {
-          btn.disabled = false; btn.textContent = '📨 שלח';
+          btn.disabled = false; btn.textContent = '📨 שליחה';
           if (out.error === 'used') { gSet(MF.token, { sent: true }); J.closeSheet(); gErr(out); return; }
           if (out.error === 'expired') { J.closeSheet(); gErr({ error: 'expired', valid_to: MF.validTo }); return; }
-          toast('השליחה לא הצליחה. הטופס שמור, נסה שוב.'); return;
+          toast('השליחה לא הצליחה. הטופס שמור, נסו שוב.'); return;
         }
         var tk = MF.token; gSet(tk, { sent: true }); J.closeSheet(); MF = null; closeDiscQuiet();
         guestMsg('🙏', 'תודה, הטופס נשלח', 'קיבלנו את המשוב. אפשר לסגור את הדף.');
-      }, function () { btn.disabled = false; btn.textContent = '📨 שלח'; toast('השליחה לא הצליחה. נסה שוב.'); });
+      }, function () { btn.disabled = false; btn.textContent = '📨 שליחה'; toast('השליחה לא הצליחה. נסו שוב.'); });
     };
   }
 

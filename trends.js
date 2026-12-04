@@ -77,7 +77,7 @@
       '<label><span>עד תאריך</span><input class="input" type="date" id="hTo" value="' + esc(H.to) + '"></label></div>' +
       '<div class="lbl">מבקר</div><div class="chips" id="hAu"><span class="muted small">טוען…</span></div>' +
       '<label class="switch"><input type="checkbox" id="hPart"' + (H.partial ? ' checked' : '') + '><span>כולל ביקורות חלקיות</span></label>' +
-      (n ? '<button class="btn btn-ghost" id="hClear">נקה סינון</button>' : '') +
+      (n ? '<button class="btn btn-ghost" id="hClear">ניקוי סינון</button>' : '') +
       '</div>' +
       '<div class="hcount"><span class="muted small" id="hCount"></span><button class="btn btn-sm" id="hCsv">⬇️ לאקסל</button></div>' +
       '<div id="hist" class="list"></div>' +
@@ -198,7 +198,7 @@
       l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
       J.toast('⬇️ ירד קובץ עם ' + all.length + ' ביקורות');
-    }, function () { b.disabled = false; b.textContent = '⬇️ לאקסל'; J.toast('הייצוא לא הצליח. נסה שוב.'); });
+    }, function () { b.disabled = false; b.textContent = '⬇️ לאקסל'; J.toast('הייצוא לא הצליח. נסו שוב.'); });
   }
   function reload() {
     H.rows = []; H.done = false; H.loading = false; H.key = qKey(); H.total = null;
@@ -230,10 +230,10 @@
     var el = $('hist'); if (!el) return;
     var c = $('hCount');
     if (!H.rows.length) {
-      if (H.err) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ונסה שוב.', 'נסה שוב', 'hRetry'); $('hRetry').onclick = reload; if (c) c.textContent = ''; paintMore(); return; }
+      if (H.err) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסה שוב.', 'נסו שוב', 'hRetry'); $('hRetry').onclick = reload; if (c) c.textContent = ''; paintMore(); return; }
       var filtered = activeFilters() || H.q;
-      el.innerHTML = filtered ? J.emptyBox('🔎', 'לא נמצאו ביקורות', 'נסה לשנות את הסינון או את החיפוש.', 'נקה הכל', 'hNone')
-        : J.emptyBox('🗂️', 'ההיסטוריה ריקה', 'כל ביקורת שתסיים תישמר כאן, עם סינון לפי סניף, סוג, תאריך ומבקר.', 'התחל ביקורת', 'hNew');
+      el.innerHTML = filtered ? J.emptyBox('🔎', 'לא נמצאו ביקורות', 'נסו לשנות את הסינון או את החיפוש.', 'ניקוי הכל', 'hNone')
+        : J.emptyBox('🗂️', 'ההיסטוריה ריקה', 'כל ביקורת שתסיימו תישמר כאן, עם סינון לפי סניף, סוג, תאריך ומבקר.', 'התחלת ביקורת', 'hNew');
       var b1 = $('hNone'); if (b1) b1.onclick = function () { H.branch = H.type = H.from = H.to = H.auditor = H.q = ''; H.partial = true; viewHistory(main()); };
       var b2 = $('hNew'); if (b2) b2.onclick = function () { A.openNew(); };
       if (c) c.textContent = ''; paintMore(); return;
@@ -270,7 +270,7 @@
     bindChips('tDays', function (v) { T.days = Number(v); T.cache = null; viewTrends(m); });
     load().then(function (d) { if ($('tBody')) draw(d); }, function () {
       var el = $('tBody'); if (!el) return;
-      el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדוק חיבור לרשת ונסה שוב.', 'נסה שוב', 'tRetry');
+      el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסה שוב.', 'נסו שוב', 'tRetry');
       $('tRetry').onclick = function () { T.cache = null; viewTrends(m); };
     });
   }
@@ -310,7 +310,7 @@
     var html = '';
     if (brs.length > 1) html += '<div class="chips" id="tBr">' + chipsHtml([{ v: '', n: 'כל הסניפים' }].concat(brs.map(function (b) { return { v: b.id, n: b.name }; })), T.branch) + '</div>';
     if (!cur.length) {
-      html += J.emptyBox('📈', 'עוד אין מה להציג', 'בתקופה הזו אין ביקורות מייצגות' + (T.branch ? ' בסניף הזה' : '') + '. נסה תקופה ארוכה יותר, או התחל ביקורת.', 'התחל ביקורת', 'tNew');
+      html += J.emptyBox('📈', 'עוד אין מה להציג', 'בתקופה הזו אין ביקורות מייצגות' + (T.branch ? ' בסניף הזה' : '') + '. נסו תקופה ארוכה יותר, או התחילו ביקורת.', 'התחלת ביקורת', 'tNew');
       html += defectsSection(d);
       el.innerHTML = html;
       bindChips('tBr', function (v) { T.branch = v; draw(d); });

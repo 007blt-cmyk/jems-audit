@@ -33,13 +33,13 @@
     var m = (e && (e.message || e.msg)) || '';
     var map = {
       not_allowed: 'אין הרשאה. רק מנהל-על.', bad_email: 'נראה שחסר משהו בכתובת. למשל: name@gmail.com',
-      bad_roles: 'בחר לפחות תפקיד אחד.', already_user: 'המייל הזה כבר משתמש במערכת. אפשר לערוך אותו ברשימה.',
+      bad_roles: 'בחרו לפחות תפקיד אחד.', already_user: 'המייל הזה כבר משתמש במערכת. אפשר לערוך אותו ברשימה.',
       self_admin: 'אי אפשר להוריד ממך את מנהל-על.', self_disable: 'אי אפשר להשבית את עצמך.',
-      bad_name: 'כתוב שם לסניף.', bad_target: 'יעד בין 0 ל-500.'
+      bad_name: 'כתבו שם לסניף.', bad_target: 'יעד בין 0 ל-500.'
     };
     for (var k in map) if (m.indexOf(k) >= 0) return map[k];
-    if (/fetch|network|Failed/i.test(m)) return 'אין חיבור לרשת. נסה שוב.';
-    return 'השמירה לא הצליחה. נסה שוב.';
+    if (/fetch|network|Failed/i.test(m)) return 'אין חיבור לרשת. נסו שוב.';
+    return 'השמירה לא הצליחה. נסו שוב.';
   }
   function pad(n) { return String(n).padStart(2, '0'); }
   function ago(iso) {
@@ -121,10 +121,10 @@
     if (!guard(m)) return;
     m.innerHTML = head('משתמשים', 'רק מי שהוזמן יכול להיכנס', '<button class="btn btn-sm" id="uNew">＋ הזמנה</button>') + '<div id="uBody"><div class="loading"><span class="spin"></span></div></div>';
     bindBack(); $('uNew').onclick = function () { inviteSheet(null); };
-    if (!navigator.onLine && !U.data) { $('uBody').innerHTML = J.emptyBox('📡', 'אין קליטה', 'רשימת המשתמשים נטענת מהענן.', 'נסה שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); }; return; }
+    if (!navigator.onLine && !U.data) { $('uBody').innerHTML = J.emptyBox('📡', 'אין קליטה', 'רשימת המשתמשים נטענת מהענן.', 'נסו שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); }; return; }
     loadUsers().then(drawUsers, function () {
       if (U.data) { drawUsers(U.data); return; }
-      var el = $('uBody'); if (!el) return; el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדוק חיבור ונסה שוב.', 'נסה שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); };
+      var el = $('uBody'); if (!el) return; el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדקו חיבור ונסה שוב.', 'נסו שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); };
     });
   }
   function drawUsers(d) {
@@ -135,7 +135,7 @@
       h += '<h3 class="sec">ממתינים לכניסה ראשונה · ' + d.invites.length + '</h3><div class="list">' + d.invites.map(function (v) {
         return '<div class="item col ucard"><div class="t"><b class="ltr">' + esc(v.email) + '</b><small>' + esc(rolesText(v.roles)) + ' · ' + esc(branchesText(v.roles, v.branch_ids)) + '</small>' +
           '<small>הוזמן ' + ago(v.created_at) + (v.invited_by ? ' · על ידי ' + esc(v.invited_by) : '') + '</small></div>' +
-          '<div class="row2"><button class="btn btn-sm" data-msg="' + esc(v.email) + '">📨 שלח לו הודעה</button><button class="btn btn-sm btn-line" data-inv="' + esc(v.email) + '">✏️ עריכה</button></div></div>';
+          '<div class="row2"><button class="btn btn-sm" data-msg="' + esc(v.email) + '">📨 שליחת הודעה</button><button class="btn btn-sm btn-line" data-inv="' + esc(v.email) + '">✏️ עריכה</button></div></div>';
       }).join('') + '</div>';
     }
     h += '<h3 class="sec">פעילים · ' + act.length + '</h3><div class="list">' + act.map(userCard).join('') + '</div>';
@@ -150,7 +150,7 @@
     var seen = u.last_seen_at || u.last_sign_in_at;
     if (u.last_seen_at && u.last_sign_in_at && u.last_sign_in_at > u.last_seen_at) seen = u.last_sign_in_at;
     var me = S.me && u.id === S.me.id;
-    return '<button class="item tap ucard' + (u.disabled_at ? ' off' : '') + '" data-u="' + u.id + '"><div class="t"><b>' + esc(u.full_name || u.email.split('@')[0]) + (me ? ' <span class="pill">אתה</span>' : '') + '</b>' +
+    return '<button class="item tap ucard' + (u.disabled_at ? ' off' : '') + '" data-u="' + u.id + '"><div class="t"><b>' + esc(u.full_name || u.email.split('@')[0]) + (me ? ' <span class="pill">אני</span>' : '') + '</b>' +
       '<small class="ltr">' + esc(u.email) + '</small>' +
       '<small>' + esc(rolesText(u.roles)) + ' · ' + esc(branchesText(u.roles, u.branch_ids)) + '</small>' +
       '<small>' + (u.disabled_at ? '⏸️ הושבת ' + ago(u.disabled_at) : seen ? '🟢 נראה לאחרונה ' + ago(seen) : 'עוד לא נכנס') + '</small></div><span class="go" aria-hidden="true">←</span></button>';
@@ -169,7 +169,7 @@
   function bindPicker(st) {
     function hint() {
       var x = $('pHint'); if (!x) return;
-      x.textContent = seesAll(st.roles) ? 'מנהל-על וצופה הנהלה רואים את כל הסניפים בכל מקרה.' : !st.bids.length ? 'בלי סניף הוא לא יראה כלום. בחר לפחות סניף אחד.' : '';
+      x.textContent = seesAll(st.roles) ? 'מנהל-על וצופה הנהלה רואים את כל הסניפים בכל מקרה.' : !st.bids.length ? 'בלי סניף הוא לא יראה כלום. בחרו לפחות סניף אחד.' : '';
     }
     document.querySelectorAll('#pRoles [data-role]').forEach(function (b) {
       b.onclick = function () {
@@ -188,8 +188,8 @@
     hint();
   }
   function checkPick(st) {
-    if (!st.roles.length) { toast('בחר לפחות תפקיד אחד'); return false; }
-    if (!seesAll(st.roles) && !st.bids.length) { toast('בחר לפחות סניף אחד'); return false; }
+    if (!st.roles.length) { toast('בחרו לפחות תפקיד אחד'); return false; }
+    if (!seesAll(st.roles) && !st.bids.length) { toast('בחרו לפחות סניף אחד'); return false; }
     return true;
   }
   // order roles so the main one comes first (it is the one shown under the name)
@@ -201,7 +201,7 @@
       (v ? '<p class="muted ltr-line"><b class="ltr">' + esc(v.email) + '</b></p>' :
         '<label class="field"><span>המייל שלו</span><input class="input ltr" id="iEmail" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com"><div class="hint">איתו הוא נכנס. הקוד נשלח למייל הזה.</div></label>') +
       pickerHtml(st.roles, st.bids) +
-      '<div class="stack"><button class="btn btn-primary" id="iSave">' + (v ? '💾 שמור' : '➕ הזמן') + '</button>' +
+      '<div class="stack"><button class="btn btn-primary" id="iSave">' + (v ? '💾 שמירה' : '➕ הזמנה') + '</button>' +
       (v ? '<button class="btn btn-line xdanger" id="iDel">🗑️ ביטול ההזמנה</button>' : '') +
       '<button class="btn btn-ghost" id="iNo">ביטול</button></div>');
     bindPicker(st);
@@ -226,7 +226,7 @@
     if (d) d.onclick = function () {
       if (offline()) return;
       J.sheet('<h3>לבטל את ההזמנה?</h3><p class="muted"><span class="ltr">' + esc(v.email) + '</span> לא יוכל להיכנס. אפשר להזמין שוב בכל זמן.</p>' +
-        '<div class="stack"><button class="btn btn-danger" id="yDelI">🗑️ בטל הזמנה</button><button class="btn btn-ghost" id="nDelI">חזרה</button></div>');
+        '<div class="stack"><button class="btn btn-danger" id="yDelI">🗑️ ביטול הזמנה</button><button class="btn btn-ghost" id="nDelI">חזרה</button></div>');
       $('nDelI').onclick = function () { inviteSheet(v); };
       $('yDelI').onclick = function () {
         var b = this; busy(b, true, 'מבטל…');
@@ -248,13 +248,13 @@
   function messageSheet(v, fresh) {
     var text = inviteMsg(v);
     J.sheet('<h3>' + (fresh ? '✅ ההזמנה נשמרה' : '📨 הודעת הזמנה') + '</h3>' +
-      '<p class="muted">המערכת לא שולחת הודעה לבד. שלח לו את זה, והוא יוכל להיכנס:</p>' +
+      '<p class="muted">המערכת לא שולחת הודעה לבד. שלחו לו את זה, והוא יוכל להיכנס:</p>' +
       '<div class="msgprev">' + esc(text).replace(/\n/g, '<br>') + '</div>' +
       '<div class="xwhere"><button class="btn btn-line" id="mWa"><span>💬</span> <b>וואטסאפ</b></button>' +
       '<button class="btn btn-line" id="mGm"><span>✉️</span> <b>Gmail</b></button>' +
       '<button class="btn btn-line" id="mMail"><span>✉️</span> <b>אפליקציית המייל</b></button>' +
       '<button class="btn btn-line" id="mCp"><span>📋</span> <b>העתקה</b></button></div>' +
-      '<button class="btn btn-ghost" id="mDone">סגור</button>');
+      '<button class="btn btn-ghost" id="mDone">סגירה</button>');
     var subj = "הזמנה למערכת הביקורת של JEM'S", e = encodeURIComponent;
     function open(u) { var w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; }
     $('mWa').onclick = function () { open('https://wa.me/?text=' + e(text)); };
@@ -271,9 +271,9 @@
       'נוסף ' + I.dmy(u.created_at) + (u.last_sign_in_at ? ' · נכנס עם קוד ' + ago(u.last_sign_in_at) : '') + (u.last_seen_at ? ' · נראה ' + ago(u.last_seen_at) : '') + '</p>' +
       (u.disabled_at ? '<div class="notice bad"><b>⏸️ המשתמש מושבת</b><p class="small muted">לא יכול להיכנס ולא רואה כלום. התפקידים והסניפים שמורים, וחוזרים בהחזרה.</p></div>' : '') +
       pickerHtml(st.roles, st.bids) +
-      '<div class="stack"><button class="btn btn-primary" id="eSave">💾 שמור</button>' +
+      '<div class="stack"><button class="btn btn-primary" id="eSave">💾 שמירה</button>' +
       (me ? '<p class="muted small center">זה החשבון שלך. אי אפשר להשבית אותו או להוריד ממנו את מנהל-על.</p>' :
-        u.disabled_at ? '<button class="btn btn-line" id="eOn">▶️ החזר לפעילות</button>' : '<button class="btn btn-line xdanger" id="eOff">⏸️ השבתה</button>') +
+        u.disabled_at ? '<button class="btn btn-line" id="eOn">▶️ החזרה לפעילות</button>' : '<button class="btn btn-line xdanger" id="eOff">⏸️ השבתה</button>') +
       '<button class="btn btn-ghost" id="eNo">ביטול</button></div>');
     bindPicker(st);
     $('eNo').onclick = J.closeSheet;
@@ -290,7 +290,7 @@
       if (offline()) return;
       J.sheet('<h3>' + (dis ? '⏸️ להשבית את ' : '▶️ להחזיר את ') + esc(u.full_name || u.email) + '?</h3>' +
         '<p class="muted">' + (dis ? 'הוא יוצא מהמערכת מיד, בכל הטלפונים, ולא יוכל להיכנס. הביקורות שלו נשארות. אפשר להחזיר בכל זמן.' : 'הוא יוכל להיכנס שוב, עם אותם תפקידים וסניפים.') + '</p>' +
-        '<div class="stack"><button class="btn ' + (dis ? 'btn-danger' : 'btn-primary') + '" id="yT">' + (dis ? '⏸️ השבת' : '▶️ החזר לפעילות') + '</button><button class="btn btn-ghost" id="nT">חזרה</button></div>');
+        '<div class="stack"><button class="btn ' + (dis ? 'btn-danger' : 'btn-primary') + '" id="yT">' + (dis ? '⏸️ השבתה' : '▶️ החזרה לפעילות') + '</button><button class="btn btn-ghost" id="nT">חזרה</button></div>');
       $('nT').onclick = function () { userSheet(u); };
       $('yT').onclick = function () {
         var b = this; busy(b, true);
@@ -349,7 +349,7 @@
         '<div class="lbl">משמרות</div><p class="muted small">מופיעות בפתיחת ביקורת מלאה, בזק ובדיקת מנות.</p><div class="chips" id="bSh">' + st.shifts.map(function (s, i) {
           return '<span class="rchip on"><span class="chip on">' + esc(s) + '</span><button class="rdel" data-sd="' + i + '" aria-label="הסר את ' + esc(s) + '">✕</button></span>';
         }).join('') + '</div>' +
-        '<div class="addr"><input class="input" id="bShIn" placeholder="למשל: בוקר" aria-label="משמרת להוספה"><button class="btn btn-sm" id="bShAdd">＋ הוסף</button></div>' +
+        '<div class="addr"><input class="input" id="bShIn" placeholder="למשל: בוקר" aria-label="משמרת להוספה"><button class="btn btn-sm" id="bShAdd">＋ הוספה</button></div>' +
         '<label class="field"><span>יעד ביקורות בחודש</span><input class="input num" id="bTg" type="number" inputmode="numeric" min="0" max="500" value="' + (st.target != null ? st.target : '') + '" placeholder="לא חובה"><div class="hint">מלאות ובזק. מוצג ברשימת הסניפים.</div></label>' +
         '<div class="lbl">נמענים קבועים</div><p class="muted small">מופיעים במסך המייל של כל דוח מהסניף, ללחיצה אחת.</p><div class="rcl" id="bRc">' + st.rc.map(function (r, i) {
           return '<div class="rcr"><input class="input" data-rn="' + i + '" value="' + esc(r.name) + '" placeholder="תפקיד או שם" aria-label="שם נמען ' + (i + 1) + '">' +
@@ -358,7 +358,7 @@
         }).join('') + '</div>' +
         '<button class="btn btn-line btn-sm" id="bRcAdd">＋ נמען</button>' +
         '<button class="btn btn-line" id="bDp">🧱 מחלקות וסעיפים של הסניף</button>' +
-        '<div class="stack sticky-save"><button class="btn btn-primary" id="bSave">💾 שמור</button></div>';
+        '<div class="stack sticky-save"><button class="btn btn-primary" id="bSave">💾 שמירה</button></div>';
       bindBack('branches');
       $('bDp').onclick = function () { window.JEMS_SETTINGS2.reset(); J.go('depts', b.id); };
       m.querySelectorAll('[data-o]').forEach(function (x) { x.onclick = function () { keep(); st.own = x.dataset.o; draw(); }; });
@@ -379,7 +379,7 @@
     }
     function save() {
       keep();
-      if (!st.name.trim()) { toast('כתוב שם לסניף'); $('bName').focus(); return; }
+      if (!st.name.trim()) { toast('כתבו שם לסניף'); $('bName').focus(); return; }
       if (st.target != null && (isNaN(st.target) || st.target < 0 || st.target > 500)) { toast('יעד בין 0 ל-500'); $('bTg').focus(); return; }
       var bad = st.rc.find(function (r) { return r.email && !EMAIL_RE.test(r.email); });
       if (bad) { toast('כתובת לא תקינה: ' + bad.email); return; }
@@ -414,7 +414,7 @@
       '<label class="field"><span>תקרה בכשל קריטי</span><input class="input num" id="gCap" type="number" inputmode="decimal" step="0.1" min="1" max="10" value="' + (g.critical_cap != null ? g.critical_cap : 5.9) + '"><div class="hint">מחלקה עם סעיף קריטי לא תקין לא תעלה מעל המספר הזה.</div></label>' +
       '<label class="field"><span>כיסוי מינימלי, באחוזים</span><input class="input num" id="gCov" type="number" inputmode="numeric" step="5" min="0" max="100" value="' + (g.min_coverage != null ? g.min_coverage : 50) + '"><div class="hint">מחלקה שנבדקה פחות מזה לא נכנסת לציון. ביקורת שנבדקה פחות מזה מסומנת "לא מייצגת".</div></label>' +
       '<p class="muted small">ללקוח סמוי ולבדיקת מנות יש ספי צבע משלהם. עורכים אותם ב⚙️ בתבנית שלהם.</p>' +
-      '<div class="stack sticky-save"><button class="btn btn-primary" id="gSave">💾 שמור</button></div>';
+      '<div class="stack sticky-save"><button class="btn btn-primary" id="gSave">💾 שמירה</button></div>';
     bindBack();
     function vals() { return { g: Number($('gG').value), y: Number($('gY').value), cap: Number($('gCap').value), cov: Number($('gCov').value) }; }
     function legend() {
@@ -434,9 +434,9 @@
       var b = this; busy(b, true);
       sb.from('settings').update({ value: nv, updated_by: S.me.id }).eq('key', 'general').select('key').then(function (r) {
         busy(b, false);
-        if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה. נסה שוב.'); return; }
+        if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה. נסו שוב.'); return; }
         S.general = nv; saveMetaNow(); toast('נשמר. נכנס לביקורות חדשות.'); J.go('settings');
-      }, function () { busy(b, false); toast('השמירה לא הצליחה. נסה שוב.'); });
+      }, function () { busy(b, false); toast('השמירה לא הצליחה. נסו שוב.'); });
     };
   }
   function saveMetaNow() { A.saveMeta(S.me.id, { me: S.me, roles: S.roles, branches: S.branches, general: S.general, tasting: S.tasting, mystery: S.mystery, shortcuts: S.shortcuts }); }
@@ -452,9 +452,9 @@
     busy(btn, true);
     sb.from('settings').upsert({ key: 'shortcuts', value: nv, updated_by: S.me.id }).select('key').then(function (r) {
       busy(btn, false);
-      if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה. נסה שוב.'); return; }
+      if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה. נסו שוב.'); return; }
       S.shortcuts = nv; saveMetaNow(); done();
-    }, function () { busy(btn, false); toast('השמירה לא הצליחה. נסה שוב.'); });
+    }, function () { busy(btn, false); toast('השמירה לא הצליחה. נסו שוב.'); });
   }
   function scDesc(x) {
     var W = X().WHAT, R = X().WHERE, MA = X().MAIL_APPS;
@@ -497,13 +497,13 @@
         '<div class="lbl">לאן?</div><div class="chips" id="scR">' + wl.map(function (k) { return '<button class="chip' + (x.where === k ? ' on' : '') + '" data-r="' + k + '" aria-pressed="' + (x.where === k) + '">' + R[k].e + ' ' + R[k].n + '</button>'; }).join('') + '</div>' +
         (x.where === 'mail' ? '<div class="lbl">לפתוח ב…</div><div class="chips" id="scA">' + Object.keys(MA).map(function (k) { return '<button class="chip' + (x.app === k ? ' on' : '') + '" data-a="' + k + '" aria-pressed="' + (x.app === k) + '">' + MA[k] + '</button>'; }).join('') + '</div>' +
           '<div class="lbl">למי?</div>' + (x.to.length ? '<div class="chips">' + x.to.map(function (e, i) { return '<span class="rchip on"><span class="chip on ltr">' + esc(e) + '</span><button class="rdel" data-td="' + i + '" aria-label="הסר את ' + esc(e) + '">✕</button></span>'; }).join('') + '</div>' : '<p class="muted small">בלי נמען קבוע: הקיצור יפתח את מסך המייל לבחירה.</p>') +
-          '<div class="addr"><input class="input ltr" id="scTo" type="email" inputmode="email" placeholder="name@gmail.com" aria-label="נמען להוספה"><button class="btn btn-sm" id="scToAdd">＋ הוסף</button></div>' +
+          '<div class="addr"><input class="input ltr" id="scTo" type="email" inputmode="email" placeholder="name@gmail.com" aria-label="נמען להוספה"><button class="btn btn-sm" id="scToAdd">＋ הוספה</button></div>' +
           '<p class="muted small">מייל שולח את הטקסט בגוף ההודעה. קובץ PDF מצרפים דרך "דוח מלא" ואז שיתוף.</p>' : '') +
         (x.what === 'full' ? '<p class="muted small">דוח מלא נפתח בחלון ההדפסה. משם שומרים כ-PDF או משתפים.</p>' : '') +
         '<div class="lbl">באילו דוחות להציג?</div><div class="chips" id="scT"><button class="chip' + (!x.types.length ? ' on' : '') + '" data-t="" aria-pressed="' + !x.types.length + '">הכל</button>' +
         J.TYPES.map(function (t) { var on = x.types.indexOf(t.id) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" data-t="' + t.id + '" aria-pressed="' + on + '">' + t.e + ' ' + t.n + '</button>'; }).join('') + '</div>' +
-        '<div class="stack"><button class="btn btn-primary" id="scSave">💾 שמור</button>' +
-        (idx != null ? '<button class="btn btn-line xdanger" id="scDel">🗑️ מחק קיצור</button>' : '') +
+        '<div class="stack"><button class="btn btn-primary" id="scSave">💾 שמירה</button>' +
+        (idx != null ? '<button class="btn btn-line xdanger" id="scDel">🗑️ מחיקת קיצור</button>' : '') +
         '<button class="btn btn-ghost" id="scNo">ביטול</button></div>');
       var sh = $('sheet');
       sh.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { keep(); x.e = b.dataset.e; draw(); }; });
@@ -523,7 +523,7 @@
       $('scSave').onclick = function () {
         var n = $('scName').value.trim();
         var t = $('scTo'); if (t && t.value.trim() && !addTo()) return;
-        if (!n) { toast('תן שם לכפתור'); $('scName').focus(); return; }
+        if (!n) { toast('תנו שם לכפתור'); $('scName').focus(); return; }
         x.name = n;
         var out = { id: x.id, name: x.name, e: x.e, what: x.what, where: x.where, types: x.types };
         if (x.where === 'mail') { out.app = x.app; out.to = x.to; }
@@ -545,9 +545,9 @@
     var screen = opt.screen || S.tab || 'me', file = null;
     J.sheet('<h3>💬 משוב</h3>' +
       '<p class="muted small">משהו לא ברור, לא עובד, או רעיון לשיפור? ההודעה מגיעה לתומר.' + (opt.audit_id ? ' היא תקושר לדוח הזה.' : '') + '</p>' +
-      '<label class="field"><span>מה תרצה לספר?</span><textarea class="input ta" id="fbT" rows="4" maxlength="4000" placeholder="למשל: הכפתור של הצילום לא נפתח אצלי"></textarea></label>' +
+      '<label class="field"><span>מה תרצו לספר?</span><textarea class="input ta" id="fbT" rows="4" maxlength="4000" placeholder="למשל: הכפתור של הצילום לא נפתח אצלי"></textarea></label>' +
       '<div class="fbph" id="fbPh"><label class="btn btn-line btn-sm fbpick"><input type="file" accept="image/*" id="fbF" hidden>📎 צרף צילום מסך · לא חובה</label></div>' +
-      '<div class="stack"><button class="btn btn-primary" id="fbS">📨 שלח</button><button class="btn btn-ghost" id="fbN">ביטול</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="fbS">📨 שליחה</button><button class="btn btn-ghost" id="fbN">ביטול</button></div>');
     setTimeout(function () { var t = $('fbT'); if (t) t.focus(); }, 60);
     $('fbN').onclick = J.closeSheet;
     $('fbF').onchange = function () {
@@ -558,8 +558,8 @@
     };
     $('fbS').onclick = function () {
       var text = $('fbT').value.trim();
-      if (!text) { toast('כתוב משהו קודם'); $('fbT').focus(); return; }
-      if (!navigator.onLine) { toast('אין קליטה. נסה שוב כשיש חיבור, הטקסט נשאר כאן.'); return; }
+      if (!text) { toast('כתבו משהו קודם'); $('fbT').focus(); return; }
+      if (!navigator.onLine) { toast('אין קליטה. נסו שוב כשיש חיבור, הטקסט נשאר כאן.'); return; }
       var b = this; busy(b, true, 'שולח…');
       var up = file ? I.compress(file).then(function (bl) {
         var path = 'feedback/' + S.me.id + '/' + Date.now() + '.jpg';
@@ -568,11 +568,11 @@
       up.then(function (path) {
         return sb.from('feedback').insert({ user_id: S.me.id, screen: screen, audit_id: opt.audit_id || null, text: text, photo: path }).then(function (r) {
           busy(b, false);
-          if (r.error) { toast('השליחה לא הצליחה. נסה שוב.'); return; }
+          if (r.error) { toast('השליחה לא הצליחה. נסו שוב.'); return; }
           J.closeSheet(); toast(file && !path ? 'נשלח, בלי התמונה. היא לא עלתה.' : 'תודה! ההודעה נשלחה לתומר');
           if (J.isAdmin()) countFeedback();
         });
-      }).catch(function () { busy(b, false); toast('השליחה לא הצליחה. נסה שוב.'); });
+      }).catch(function () { busy(b, false); toast('השליחה לא הצליחה. נסו שוב.'); });
     };
   }
   var fbTab = 'open';
@@ -586,7 +586,7 @@
     sb.from('feedback').select('id,created_at,screen,audit_id,text,photo,status,handled_at,profiles!feedback_user_id_fkey(full_name,email)').eq('status', fbTab)
       .order(fbTab === 'open' ? 'created_at' : 'handled_at', { ascending: false }).limit(100).then(function (r) {
         var el = $('fbList'); if (!el) return;
-        if (r.error) { el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדוק חיבור ונסה שוב.', 'נסה שוב', 'fbR'); $('fbR').onclick = function () { viewFeedback(m); }; return; }
+        if (r.error) { el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדקו חיבור ונסה שוב.', 'נסו שוב', 'fbR'); $('fbR').onclick = function () { viewFeedback(m); }; return; }
         var rows = r.data || [];
         if (fbTab === 'open') { fbOpen = rows.length; paintBadge(); }
         if (!rows.length) { el.innerHTML = J.emptyBox(fbTab === 'open' ? '📭' : '✅', fbTab === 'open' ? 'אין משוב חדש' : 'עוד לא סומן כלום כטופל', fbTab === 'open' ? 'כשמישהו ילחץ "💬 משוב" באפליקציה, ההודעה תופיע כאן.' : 'משוב שתסמן "✓ טופל" יעבור לכאן.', '', ''); return; }
@@ -595,9 +595,9 @@
           return '<div class="item col fbcard"><div class="t"><b>' + esc(p.full_name || (p.email || '').split('@')[0] || 'משתמש') + '</b>' +
             '<small>' + ago(f.created_at) + ' · מהמסך: ' + esc(SCREENS[f.screen] || f.screen || '') + '</small></div>' +
             '<p class="fbtext">' + esc(f.text) + '</p>' +
-            (f.photo ? '<button class="fbimg" data-ph="' + esc(f.photo) + '" aria-label="פתח את צילום המסך"><span class="spin"></span></button>' : '') +
+            (f.photo ? '<button class="fbimg" data-ph="' + esc(f.photo) + '" aria-label="פתיחת צילום המסך"><span class="spin"></span></button>' : '') +
             '<div class="row2">' + (f.audit_id ? '<button class="btn btn-sm btn-line" data-rep="' + f.audit_id + '">📄 לדוח</button>' : '<span></span>') +
-            '<button class="btn btn-sm" data-fd="' + f.id + '">' + (f.status === 'open' ? '✓ טופל' : '↩️ החזר לחדש') + '</button></div>' +
+            '<button class="btn btn-sm" data-fd="' + f.id + '">' + (f.status === 'open' ? '✓ טופל' : '↩️ החזרה לחדש') + '</button></div>' +
             (f.handled_at ? '<small class="muted">טופל ' + ago(f.handled_at) + '</small>' : '') + '</div>';
         }).join('') + '</div>';
         el.querySelectorAll('[data-rep]').forEach(function (b) { b.onclick = function () { J.go('report', b.dataset.rep); }; });
@@ -613,7 +613,7 @@
             var f = rows.find(function (x) { return x.id === b.dataset.fd; }); if (!f || offline()) return;
             busy(b, true, '');
             sb.from('feedback').update({ status: f.status === 'open' ? 'done' : 'open' }).eq('id', f.id).select('id').then(function (r2) {
-              if (r2.error || !r2.data || !r2.data.length) { busy(b, false); toast('לא נשמר. נסה שוב.'); return; }
+              if (r2.error || !r2.data || !r2.data.length) { busy(b, false); toast('לא נשמר. נסו שוב.'); return; }
               toast(f.status === 'open' ? 'סומן כטופל' : 'הוחזר לחדש'); viewFeedback(m); countFeedback();
             });
           };

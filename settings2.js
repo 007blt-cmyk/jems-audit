@@ -19,10 +19,10 @@
   function saveMeta() { A.saveMeta(S.me.id, { me: S.me, roles: S.roles, branches: S.branches, general: S.general, tasting: S.tasting, mystery: S.mystery, shortcuts: S.shortcuts }); }
   function errText(e) {
     var m = (e && (e.message || e.msg)) || '';
-    var map = { not_allowed: 'אין הרשאה. רק מנהל-על.', bad_name: 'כתוב שם.', name_taken: 'כבר יש סניף בשם הזה.', bad_dept: 'לכל מחלקה חייב להיות שם.', bad_item: 'לכל סעיף חייב להיות טקסט.', dup_item: 'מזהה סעיף כפול. נסה שוב.', dup_dept: 'מזהה מחלקה כפול. נסה שוב.' };
+    var map = { not_allowed: 'אין הרשאה. רק מנהל-על.', bad_name: 'כתבו שם.', name_taken: 'כבר יש סניף בשם הזה.', bad_dept: 'לכל מחלקה חייב להיות שם.', bad_item: 'לכל סעיף חייב להיות טקסט.', dup_item: 'מזהה סעיף כפול. נסו שוב.', dup_dept: 'מזהה מחלקה כפול. נסו שוב.' };
     for (var k in map) if (m.indexOf(k) >= 0) return map[k];
-    if (/fetch|network|Failed/i.test(m)) return 'אין חיבור לרשת. נסה שוב.';
-    return 'השמירה לא הצליחה. נסה שוב.';
+    if (/fetch|network|Failed/i.test(m)) return 'אין חיבור לרשת. נסו שוב.';
+    return 'השמירה לא הצליחה. נסו שוב.';
   }
   function reloadBranches() {
     return sb.from('branches').select('id,code,name,ownership,sort,config').eq('active', true).order('sort').then(function (r) {
@@ -32,7 +32,7 @@
   function ordered(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return false; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; return true; }
   function askLeave(onSave, onLeave) {
     J.sheet('<h3>יש שינויים שלא נשמרו</h3><p class="muted small">אם תצא עכשיו, השינויים במסך הזה לא יישמרו.</p>' +
-      '<div class="stack"><button class="btn btn-primary" id="lvSave">💾 שמור</button><button class="btn btn-line" id="lvGo">צא בלי לשמור</button><button class="btn btn-ghost" id="lvStay">המשך לערוך</button></div>');
+      '<div class="stack"><button class="btn btn-primary" id="lvSave">💾 שמירה</button><button class="btn btn-line" id="lvGo">יציאה בלי לשמור</button><button class="btn btn-ghost" id="lvStay">המשיכו לערוך</button></div>');
     $('lvSave').onclick = function () { J.closeSheet(); onSave(); };
     $('lvGo').onclick = function () { J.closeSheet(); onLeave(); };
     $('lvStay').onclick = J.closeSheet;
@@ -53,7 +53,7 @@
         '<div class="lbl">להעתיק את המחלקות והסעיפים מ…</div><div class="chips" id="nbFrom">' + S.branches.map(function (b) { return '<button class="chip' + (st.from === b.id ? ' on' : '') + '" data-f="' + b.id + '" aria-pressed="' + (st.from === b.id) + '">' + esc(b.name) + '</button>'; }).join('') +
         '<button class="chip' + (st.from === '' ? ' on' : '') + '" data-f="" aria-pressed="' + (st.from === '') + '">בלי העתקה</button></div>' +
         '<p class="muted small">ההעתקה כוללת מחלקות, סעיפים, קריטי, בזק וספי טמפרטורה. נמענים ויעד לא מועתקים. אחר כך אפשר לערוך הכל.</p>' +
-        '<div class="stack"><button class="btn btn-primary" id="nbSave">💾 צור סניף</button><button class="btn btn-ghost" id="nbNo">ביטול</button></div>');
+        '<div class="stack"><button class="btn btn-primary" id="nbSave">💾 יצירת סניף</button><button class="btn btn-ghost" id="nbNo">ביטול</button></div>');
       var sh = $('sheet');
       sh.querySelectorAll('[data-o]').forEach(function (x) { x.onclick = function () { st.own = x.dataset.o; draw(); }; });
       sh.querySelectorAll('[data-f]').forEach(function (x) { x.onclick = function () { st.from = x.dataset.f; draw(); }; });
@@ -61,7 +61,7 @@
       $('nbNo').onclick = J.closeSheet;
       $('nbSave').onclick = function () {
         var n = $('nbName').value.trim();
-        if (!n) { toast('כתוב שם לסניף'); $('nbName').focus(); return; }
+        if (!n) { toast('כתבו שם לסניף'); $('nbName').focus(); return; }
         if (offline()) return;
         var b = this; busy(b, true);
         sb.rpc('admin_add_branch', { p_name: n, p_ownership: st.own, p_copy_from: st.from || null }).then(function (r) {
@@ -96,7 +96,7 @@
   function viewDepts(m, param) {
     if (!guard(m)) return;
     if (!param) {
-      m.innerHTML = head('מחלקות וסעיפים', 'בחר סניף לעריכה') + '<div class="list">' + S.branches.map(function (b) {
+      m.innerHTML = head('מחלקות וסעיפים', 'בחרו סניף לעריכה') + '<div class="list">' + S.branches.map(function (b) {
         var ds = (b.config || {}).depts || [], n = 0; ds.forEach(function (d) { n += visItems(d).length; });
         return '<button class="item tap" data-b="' + b.id + '"><div class="t"><b>' + esc(b.name) + '</b><small>' + ds.length + ' מחלקות · ' + n + ' סעיפים</small></div><span class="go" aria-hidden="true">←</span></button>';
       }).join('') + '</div><p class="muted small">שינוי נכנס לביקורות חדשות בלבד. ביקורות שמורות נשארות עם מה שהיה.</p>';
@@ -115,9 +115,9 @@
         return '<div class="item col dcard' + (d.hidden ? ' off' : '') + '"><button class="dmain" data-e="' + i + '" aria-label="עריכת ' + esc(d.name) + '"><span class="t"><b>' + esc(d.icon || '') + ' ' + esc(d.name) + (d.hidden ? ' <span class="pill">מוסתרת</span>' : '') + (d.monthly ? ' <span class="pill">חודשית</span>' : '') + '</b>' +
           '<small>' + its.length + ' סעיפים · ' + cr + ' קריטיים · ' + qk + ' בבזק · משקל ' + (d.weight != null ? d.weight : 1) + '</small></span><span class="go" aria-hidden="true">←</span></button>' +
           '<div class="row2"><button class="btn btn-sm btn-line" data-up="' + i + '" aria-label="הזז למעלה"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn btn-sm btn-line" data-dn="' + i + '" aria-label="הזז למטה"' + (i === D.depts.length - 1 ? ' disabled' : '') + '>↓</button>' +
-          '<button class="btn btn-sm btn-line" data-hd="' + i + '">' + (d.hidden ? '👁️ הצג' : '🙈 הסתר') + '</button></div></div>';
+          '<button class="btn btn-sm btn-line" data-hd="' + i + '">' + (d.hidden ? '👁️ הצגה' : '🙈 הסתרה') + '</button></div></div>';
       }).join('') + '</div>' +
-      '<div class="stack"><button class="btn btn-line" id="dCopy">📋 החלף בהעתק מסניף אחר</button></div>';
+      '<div class="stack"><button class="btn btn-line" id="dCopy">📋 החלפה בהעתק מסניף אחר</button></div>';
     bindBack(function () { J.go('depts'); });
     $('dNew').onclick = function () {
       D.depts.push({ id: uid('d'), cat: 'service', icon: '📌', name: 'מחלקה חדשה', items: [], weight: 1, monthly: false, tasting: false });
@@ -130,9 +130,9 @@
     $('dCopy').onclick = function () {
       var src = null;
       function draw() {
-        J.sheet('<h3>📋 החלפה בהעתק</h3><p class="muted small">כל המחלקות והסעיפים של ' + esc(b.name) + ' יוחלפו בעותק של הסניף שתבחר. ביקורות שמורות לא משתנות.</p>' +
+        J.sheet('<h3>📋 החלפה בהעתק</h3><p class="muted small">כל המחלקות והסעיפים של ' + esc(b.name) + ' יוחלפו בעותק של הסניף שתבחרו. ביקורות שמורות לא משתנות.</p>' +
           '<div class="chips">' + S.branches.filter(function (x) { return x.id !== bid; }).map(function (x) { return '<button class="chip' + (src === x.id ? ' on' : '') + '" data-s="' + x.id + '" aria-pressed="' + (src === x.id) + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' +
-          '<div class="stack"><button class="btn btn-danger" id="cpGo"' + (src ? '' : ' disabled') + '>החלף</button><button class="btn btn-ghost" id="cpNo">ביטול</button></div>');
+          '<div class="stack"><button class="btn btn-danger" id="cpGo"' + (src ? '' : ' disabled') + '>החלפה</button><button class="btn btn-ghost" id="cpNo">ביטול</button></div>');
         $('sheet').querySelectorAll('[data-s]').forEach(function (x) { x.onclick = function () { src = x.dataset.s; draw(); }; });
         $('cpNo').onclick = J.closeSheet;
         $('cpGo').onclick = function () {
@@ -178,10 +178,10 @@
             (t ? '<div class="gen2"><label class="field"><span>עד (מקסימום)</span><input class="input num" type="number" inputmode="decimal" data-mx="' + i + '" value="' + (it.max != null ? it.max : '') + '" placeholder="למשל 4"></label>' +
               '<label class="field"><span>מעל (מינימום)</span><input class="input num" type="number" inputmode="decimal" data-mn="' + i + '" value="' + (it.min != null ? it.min : '') + '" placeholder="לא חובה"></label></div>' : '') +
             '<div class="row2"><button class="btn btn-sm btn-line" data-iu="' + i + '" aria-label="הזז למעלה"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn btn-sm btn-line" data-id="' + i + '" aria-label="הזז למטה"' + (i === d.items.length - 1 ? ' disabled' : '') + '>↓</button>' +
-            '<button class="btn btn-sm btn-line" data-ih="' + i + '">' + (it.hidden ? '👁️ הצג' : '🙈 הסתר') + '</button></div></div>';
+            '<button class="btn btn-sm btn-line" data-ih="' + i + '">' + (it.hidden ? '👁️ הצגה' : '🙈 הסתרה') + '</button></div></div>';
         }).join('') + '</div>' +
         '<button class="btn btn-line" id="iNew">＋ סעיף</button>' +
-        '<div class="stack sticky-save"><button class="btn btn-primary" id="eSave">💾 שמור</button></div>';
+        '<div class="stack sticky-save"><button class="btn btn-primary" id="eSave">💾 שמירה</button></div>';
       bindBack(function () {
         keep();
         if (JSON.stringify(d) === orig) { J.go('depts', bid); return; }
@@ -199,9 +199,9 @@
       $('iNew').onclick = function () { keep(); d.items.push({ id: uid('i'), kind: 'check', label: '', quick: false, critical: false }); draw(); var l = m.querySelectorAll('[data-lb]'); if (l.length) l[l.length - 1].focus(); };
       $('eSave').onclick = function () {
         keep();
-        if (!d.name) { toast('כתוב שם למחלקה'); return; }
+        if (!d.name) { toast('כתבו שם למחלקה'); return; }
         var empty = d.items.find(function (it) { return !it.hidden && !String(it.label || '').trim(); });
-        if (empty) { toast('יש סעיף בלי טקסט. מלא או הסתר אותו.'); return; }
+        if (empty) { toast('יש סעיף בלי טקסט. מלאו או הסתירו אותו.'); return; }
         d.items.forEach(function (it) { it.label = String(it.label || '').trim() || '(ללא טקסט)'; });
         var bad = d.items.find(function (it) { return it.kind === 'temp' && !it.hidden && it.max == null && it.min == null; });
         if (bad) { toast('לסעיף טמפרטורה צריך "עד" או "מעל": ' + bad.label); return; }
@@ -220,9 +220,9 @@
     busy(btn, true);
     sb.from('settings').upsert({ key: key, value: nv, updated_by: S.me.id }).select('key').then(function (r) {
       busy(btn, false);
-      if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה. נסה שוב.'); return; }
+      if (r.error || !r.data || !r.data.length) { toast('השמירה לא הצליחה. נסו שוב.'); return; }
       S[key] = nv; saveMeta(); done();
-    }, function () { busy(btn, false); toast('השמירה לא הצליחה. נסה שוב.'); });
+    }, function () { busy(btn, false); toast('השמירה לא הצליחה. נסו שוב.'); });
   }
   var KINDS = { yn: 'כן או לא', r5: 'דירוג 1 עד 5', beerq: 'שאלת הבירה' };
   var MT = null, MT0 = ''; // working copy of settings.mystery, and its state when opened
@@ -245,20 +245,20 @@
       '<h3 class="sec">שלבי הביקור · ' + MT.stages.length + '</h3><div class="list">' + MT.stages.map(function (s, i) {
         return '<div class="item col dcard"><button class="dmain" data-s="' + i + '"><span class="t"><b>' + esc(s.icon || '') + ' ' + esc(s.name) + '</b><small>' + (s.dishes ? 'כל פריט מהחשבון · ' : '') + (s.prices ? 'בדיקת מחירים, בלי ציון · ' : '') + (s.items || []).length + ' סעיפים</small></span><span class="go" aria-hidden="true">←</span></button>' +
           '<div class="row2"><button class="btn btn-sm btn-line" data-su="' + i + '" aria-label="הזז למעלה"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn btn-sm btn-line" data-sd="' + i + '" aria-label="הזז למטה"' + (i === MT.stages.length - 1 ? ' disabled' : '') + '>↓</button>' +
-          (s.dishes || s.prices || (s.items || []).some(function (it) { return it.kind === 'beerq'; }) ? '' : '<button class="btn btn-sm btn-line xdanger" data-sx="' + i + '">🗑️ מחק</button>') + '</div></div>';
+          (s.dishes || s.prices || (s.items || []).some(function (it) { return it.kind === 'beerq'; }) ? '' : '<button class="btn btn-sm btn-line xdanger" data-sx="' + i + '">🗑️ מחיקה</button>') + '</div></div>';
       }).join('') + '</div><button class="btn btn-line" id="sNew">＋ שלב</button>' +
       '<h3 class="sec">ספי צבע</h3><div class="gen2"><label class="field"><span>🟢 ירוק מ-</span><input class="input num" id="mG" type="number" inputmode="decimal" step="0.1" min="1" max="10" value="' + MT.colors.green + '"></label>' +
       '<label class="field"><span>🟡 צהוב מ-</span><input class="input num" id="mY" type="number" inputmode="decimal" step="0.1" min="1" max="10" value="' + MT.colors.yellow + '"></label></div>' +
       '<h3 class="sec">קריטריונים למנה בחשבון</h3><div class="list">' + MT.food_criteria.map(function (c, i) {
-        return '<div class="item"><input class="input" data-fc="' + i + '" value="' + esc(c.label) + '" aria-label="קריטריון ' + (i + 1) + '" maxlength="40"><button class="icon-btn" data-fx="' + i + '" aria-label="מחק קריטריון">✕</button></div>';
+        return '<div class="item"><input class="input" data-fc="' + i + '" value="' + esc(c.label) + '" aria-label="קריטריון ' + (i + 1) + '" maxlength="40"><button class="icon-btn" data-fx="' + i + '" aria-label="מחיקת קריטריון">✕</button></div>';
       }).join('') + '</div><button class="btn btn-line btn-sm" id="fNew">＋ קריטריון</button>' +
       '<h3 class="sec">שאלות הבירה · ' + MT.beer_questions.length + '</h3><p class="muted small">הלקוח הסמוי שואל שאלה אחת, בסבב בין הביקורים. בשדה השני כותבים את התשובה הנכונה, למבקר.</p><div class="list">' + MT.beer_questions.map(function (q, i) {
         return '<div class="item col"><label class="field"><span>השאלה</span><input class="input" data-bq="' + i + '" value="' + esc(q.q) + '" maxlength="120"></label>' +
           '<label class="field"><span>נקודות מפתח לתשובה</span><textarea class="input ta" rows="3" data-bk="' + i + '" maxlength="500">' + esc(q.key || '') + '</textarea></label>' +
-          '<div class="row2"><button class="btn btn-sm btn-line xdanger" data-bx="' + i + '">🗑️ מחק שאלה</button></div></div>';
+          '<div class="row2"><button class="btn btn-sm btn-line xdanger" data-bx="' + i + '">🗑️ מחיקת שאלה</button></div></div>';
       }).join('') + '</div><button class="btn btn-line btn-sm" id="bNew">＋ שאלה</button>' +
       '<p class="muted small">זמני הביקור (כניסה, פנייה, הזמנה…) והפערים ביניהם קבועים כרגע.</p>' +
-      '<div class="stack sticky-save"><button class="btn btn-primary" id="mSave">💾 שמור</button></div>';
+      '<div class="stack sticky-save"><button class="btn btn-primary" id="mSave">💾 שמירה</button></div>';
     function leave() { MT = null; MT0 = ''; J.go('settings'); }
     bindBack(function () {
       keep();
@@ -316,7 +316,7 @@
             (fixed ? '<p class="muted small">שאלת הבירה. אי אפשר לשנות סוג או למחוק.</p>' : '<div class="chips">' + ['yn', 'r5'].map(function (k) { return '<button class="chip' + (it.kind === k ? ' on' : '') + '" data-k="' + i + ':' + k + '" aria-pressed="' + (it.kind === k) + '">' + KINDS[k] + '</button>'; }).join('') + '</div>') +
             '<label class="field"><span>הערת עזר למבקר</span><input class="input" data-nh="' + i + '" value="' + esc(it.note_hint || '') + '" maxlength="80" placeholder="לא חובה"></label>' +
             '<div class="row2"><button class="btn btn-sm btn-line" data-iu="' + i + '" aria-label="הזז למעלה"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn btn-sm btn-line" data-id="' + i + '" aria-label="הזז למטה"' + (i === s.items.length - 1 ? ' disabled' : '') + '>↓</button>' +
-            (fixed ? '' : '<button class="btn btn-sm btn-line xdanger" data-ix="' + i + '">🗑️ מחק</button>') + '</div></div>';
+            (fixed ? '' : '<button class="btn btn-sm btn-line xdanger" data-ix="' + i + '">🗑️ מחיקה</button>') + '</div></div>';
         }).join('') + '</div>' + (s.prices ? '' : '<button class="btn btn-line" id="iNew">＋ סעיף</button>') +
         '<div class="stack sticky-save"><button class="btn btn-primary" id="stOk">סיום, חזרה לתבנית</button></div>';
       bindBack(function () { keep(); J.go('mtpl'); });
@@ -329,7 +329,7 @@
         keep();
         if (s.items.some(function (it) { return !String(it.label).trim(); })) { toast('יש סעיף בלי טקסט'); return; }
         s.items.forEach(function (it) { it.label = it.label.trim(); });
-        toast('השינוי ממתין. לחץ "שמור" בתבנית כדי להפעיל.'); J.go('mtpl');
+        toast('השינוי ממתין. לחצו "שמירה" בתבנית כדי להפעיל.'); J.go('mtpl');
       };
     }
     draw();
@@ -353,11 +353,11 @@
         '<h3 class="sec">קריטריונים · ' + TT.criteria.length + '</h3><p class="muted small">כל מנה מדורגת 1 עד 5 בכל קריטריון.</p><div class="list">' + TT.criteria.map(function (c, i) {
           return '<div class="item col"><input class="input" data-c="' + i + '" value="' + esc(c.label) + '" maxlength="50" aria-label="קריטריון ' + (i + 1) + '">' +
             '<div class="row2"><button class="btn btn-sm btn-line" data-u="' + i + '" aria-label="הזז למעלה"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn btn-sm btn-line" data-d="' + i + '" aria-label="הזז למטה"' + (i === TT.criteria.length - 1 ? ' disabled' : '') + '>↓</button>' +
-            '<button class="btn btn-sm btn-line xdanger" data-x="' + i + '">🗑️ מחק</button></div></div>';
+            '<button class="btn btn-sm btn-line xdanger" data-x="' + i + '">🗑️ מחיקה</button></div></div>';
         }).join('') + '</div><button class="btn btn-line btn-sm" id="cNew">＋ קריטריון</button>' +
         '<h3 class="sec">ספי צבע, בסולם 1 עד 5</h3><div class="gen2"><label class="field"><span>🟢 ירוק מ-</span><input class="input num" id="tG" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="' + TT.colors.green + '"></label>' +
         '<label class="field"><span>🟡 צהוב מ-</span><input class="input num" id="tY" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="' + TT.colors.yellow + '"></label></div>' +
-        '<div class="stack sticky-save"><button class="btn btn-primary" id="tSave">💾 שמור</button></div>';
+        '<div class="stack sticky-save"><button class="btn btn-primary" id="tSave">💾 שמירה</button></div>';
       function leave() { TT = null; TT0 = ''; J.go('settings'); }
       bindBack(function () {
         keep();
@@ -398,8 +398,8 @@
   function viewBackup(m) {
     if (!guard(m)) return;
     m.innerHTML = head('גיבוי נתונים', 'קובץ אחד עם כל המידע') +
-      '<div class="notice"><p class="small">הקובץ כולל סניפים, הגדרות, ספריית מנות, כל הביקורות (כולל הטיוטות), הליקויים והמשוב. הוא לא כולל תמונות, משתמשים וסיסמאות. שמור אותו במקום בטוח, הוא מכיל מידע עסקי.</p></div>' +
-      '<div class="stack"><button class="btn btn-primary" id="bkGo">⬇️ הורד גיבוי</button></div><p class="muted small" id="bkSt"></p>' +
+      '<div class="notice"><p class="small">הקובץ כולל סניפים, הגדרות, ספריית מנות, כל הביקורות (כולל הטיוטות), הליקויים והמשוב. הוא לא כולל תמונות, משתמשים וסיסמאות. שמרו אותו במקום בטוח, הוא מכיל מידע עסקי.</p></div>' +
+      '<div class="stack"><button class="btn btn-primary" id="bkGo">⬇️ הורדת גיבוי</button></div><p class="muted small" id="bkSt"></p>' +
       '<p class="muted small">גיבוי יומי אוטומטי ייבנה בשלב 7.</p>';
     bindBack(function () { J.go('settings'); });
     $('bkGo').onclick = function () {
@@ -422,7 +422,7 @@
         busy(b, false);
         st.textContent = 'הורד: ' + name + ' · ' + data.audits.length + ' ביקורות, ' + data.long_term_defects.length + ' ליקויים, ' + data.dishes.length + ' מנות, ' + data.branches.length + ' סניפים.';
         toast('הגיבוי ירד');
-      }).catch(function () { busy(b, false); toast('הגיבוי לא הצליח. נסה שוב.'); });
+      }).catch(function () { busy(b, false); toast('הגיבוי לא הצליח. נסו שוב.'); });
     };
   }
 
