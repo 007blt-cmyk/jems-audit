@@ -202,11 +202,17 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     if (isAdmin() && window.JEMS_SETTINGS) window.JEMS_SETTINGS.countFeedback();
   }
   function navBtn(id, i, l) { return '<button data-tab="' + id + '"><span class="i">' + i + '</span><span>' + l + '</span></button>'; }
-  function go(tab, param) {
+  var navDepth = 0;
+  // back arrow on a screen: same as the phone's back button when there is somewhere to go back to
+  function back(fallback) { if (navDepth > 0) history.back(); else go(fallback || 'home', null, 'replace'); }
+  // mode: undefined = new history entry (Android back returns here), 'replace' = redirect, 'pop' = came from back
+  function go(tab, param, mode) {
     if (tab === 'trends' && lean()) tab = 'home';
     state.tab = tab; state.param = param == null ? null : param;
     var hash = '#' + tab + (state.param ? '/' + state.param : '');
-    if (location.hash !== hash) history.replaceState(null, '', hash);
+    if (location.hash !== hash && mode !== 'pop') {
+      if (mode === 'replace' || !location.hash) history.replaceState(null, '', hash); else { history.pushState(null, '', hash); navDepth++; }
+    }
     document.body.classList.toggle('in-form', tab === 'audit');
     document.body.classList.remove('in-tasting');
     if (window.JEMS_MYSTERY) window.JEMS_MYSTERY.leave();
@@ -218,7 +224,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     var av = A().views;
     if (av[tab]) { av[tab](m, state.param); return; }
     var own = { home: viewHome, trends: viewTrends, history: viewHistory, me: viewMe, settings: viewSettings };
-    if (!own[tab] && tab !== 'home') { go('home'); return; }
+    if (!own[tab] && tab !== 'home') { go('home', null, 'replace'); return; }
     own[tab](m);
   }
 
@@ -323,6 +329,19 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   }
   function closeSheet() { ['scrim', 'sheet'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  // back button: close an open sheet first, otherwise show the previous screen
+  window.addEventListener('popstate', function () {
+    if (/^#m\//.test(location.hash || '')) return;
+    if (!state.me) return;
+    if (document.getElementById('sheet')) {
+      closeSheet();
+      history.pushState(null, '', '#' + state.tab + (state.param ? '/' + state.param : ''));
+      return;
+    }
+    var t = (location.hash || '#home').slice(1).split('/');
+    if (navDepth > 0) navDepth--;
+    go(t[0] || 'home', t[1] || null, 'pop');
+  });
 
   // ---------- boot ----------
   var booted = null;
@@ -346,7 +365,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     });
   }
   window.JEMS = {
-    sb: sb, state: state, esc: esc, h: h, toast: toast, sheet: sheet, closeSheet: closeSheet, go: go,
+    sb: sb, state: state, esc: esc, h: h, toast: toast, sheet: sheet, closeSheet: closeSheet, go: go, back: back,
     branchName: branchName, has: has, isAdmin: isAdmin, lean: lean, displayName: displayName, fmtDate: fmtDate,
     emptyBox: emptyBox, noRoleBox: noRoleBox, list: list, allowedTypes: allowedTypes,
     TYPE_NAMES: TYPE_NAMES, TYPES: TYPES

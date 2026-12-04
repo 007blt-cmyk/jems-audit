@@ -539,7 +539,7 @@
     save(row);
     J.closeSheet(); MF = null; closeDiscQuiet();
     toast(status === 'done' ? 'הביקור נשמר' : 'נשמר כביקור חלקי');
-    J.go('report', row.id);
+    J.go('report', row.id, 'replace');
   }
   function closeDiscQuiet() { var el = $('disc'); if (el) el.remove(); document.body.classList.remove('in-disc'); }
 
@@ -598,7 +598,7 @@
       ((d.quick || []).length ? '<h3 class="sec">📝 הערות מהביקור</h3><div class="list">' + d.quick.map(function (q) { return '<div class="item"><div class="t"><b>' + esc(q.text) + '</b><small>' + hmOf(q.t) + '</small></div></div>'; }).join('') + '</div>' : '') +
       (photos.length ? '<h3 class="sec">תמונות (' + photos.length + ')</h3><div class="pgrid">' + photos.map(function (x) { return '<figure><img class="thumb" data-path="' + esc(x.p) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' : '') +
       '<p class="muted small center">ציון לקוח סמוי נפרד מציון הסניף ולא נכנס אליו.</p><div id="xFoot"></div>';
-    $('rBack').onclick = function () { J.go('home'); };
+    $('rBack').onclick = function () { J.back('home'); };
     if (window.JEMS_EXPORT) window.JEMS_EXPORT.mount(m, a);
     I.loadThumbs(m);
     m.querySelectorAll('.thumb').forEach(function (th) { th.onclick = function () { viewPhoto(th.dataset.path, null); }; });
@@ -669,7 +669,7 @@
     if (!J.isAdmin()) { J.go('home'); return; }
     m.innerHTML = '<div class="fhead"><button class="icon-btn" id="lBack" aria-label="חזרה">→</button><div class="ft"><b>🕵️ קישורי לקוח סמוי</b><small>קישור חד-פעמי לסניף ולטווח תאריכים</small></div>' +
       '<button class="btn btn-sm" id="lNew">＋ קישור</button></div><div id="lkList"><div class="loading"><span class="spin"></span></div></div>';
-    $('lBack').onclick = function () { J.go('settings'); };
+    $('lBack').onclick = function () { J.back('settings'); };
     $('lNew').onclick = newLink;
     sb.from('mystery_links').select('*').order('created_at', { ascending: false }).limit(100).then(function (r) {
       var el = $('lkList'); if (!el) return;

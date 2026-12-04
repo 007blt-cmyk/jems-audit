@@ -397,8 +397,8 @@
     getAudit(id).then(function (row) {
       if (!row) { m.innerHTML = J.emptyBox('🔍', 'הביקורת לא נמצאה', 'אולי נמחקה, או שאין חיבור לרשת.', 'חזרה לבית', 'backHome'); $('backHome').onclick = function () { J.go('home'); }; return; }
       var ed = editing(id);
-      if (row.status !== 'draft' && !ed) { J.go('report', id); return; }
-      if (row.created_by !== uid() && !ed) { J.go('report', id); return; }
+      if (row.status !== 'draft' && !ed) { J.go('report', id, 'replace'); return; }
+      if (row.created_by !== uid() && !ed) { J.go('report', id, 'replace'); return; }
       var e = local()[id]; if (!e) { var mm = local(); mm[id] = { row: row, rev: 0, dirty: false }; setLocal(mm); }
       if (isT(row)) { F = null; T().form(m, row); return; }
       if (isM(row)) { F = null; M().form(m, row); return; }
@@ -435,7 +435,7 @@
       '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="dstrip" id="dstrip">' + strip + '</div>' +
       '<div id="fbody"></div>';
-    $('fBack').onclick = function () { J.go('home'); };
+    $('fBack').onclick = function () { J.back('home'); };
     $('fFinish').onclick = openFinish;
     document.querySelectorAll('.dchip').forEach(function (c) { c.onclick = function () { setDept(Number(c.dataset.d)); }; });
     var on = document.querySelector('.dchip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -532,11 +532,9 @@
     }
     var np = (r.photos || []).length;
     var photos = (r.photos || []).map(function (p) { return '<img class="thumb" data-path="' + esc(p) + '" alt="תמונה">'; }).join('');
-    // no "capture": the phone offers camera or gallery from the same button
     return '<div class="it cmp' + (res ? ' ans ' + res : '') + '" id="it-' + it.id + '"><div class="crow">' +
       '<div class="il"><span>' + esc(it.label) + '</span>' + (lim ? '<span class="lim">' + lim + '</span>' : '') + badge + '</div>' + ctl +
-      '<label class="cam" id="cam-' + it.id + '" aria-label="צילום לסעיף">📷' + (np ? '<i>' + np + '</i>' : '') +
-      '<input type="file" accept="image/*" data-photo="' + it.id + '" hidden></label></div>' +
+      '<button class="cam" id="cam-' + it.id + '" data-cam="' + it.id + '" aria-label="צילום לסעיף">📷' + (np ? '<i>' + np + '</i>' : '') + '</button></div>' +
       (extra || np ? '<div class="iact">' + extra + '<div class="thumbs">' + photos + '</div></div>' : '') + '</div>';
   }
   function redrawItem(it) {
@@ -571,9 +569,7 @@
       b.onclick = function () { var it = find(b.dataset.na), r = rec(it.id); r.r = r.r === 'na' ? null : 'na'; if (r.r === 'na') delete r.v; save(F.row); redrawItem(it); refreshChrome(); };
     });
     root.querySelectorAll('[data-flag]').forEach(function (b) { b.onclick = function () { openFlag(find(b.dataset.flag)); }; });
-    root.querySelectorAll('[data-photo]').forEach(function (inp) {
-      inp.onchange = function () { if (inp.files && inp.files[0]) addPhoto(find(inp.dataset.photo), inp.files[0]); inp.value = ''; };
-    });
+    root.querySelectorAll('[data-cam]').forEach(function (b) { b.onclick = function () { pickPhoto(find(b.dataset.cam)); }; });
     root.querySelectorAll('.thumb').forEach(function (t) { t.onclick = function () { viewPhoto(t.dataset.path, true); }; });
   }
 
@@ -667,6 +663,18 @@
     var p = window.createImageBitmap ? createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) { return draw(bm, bm.width, bm.height); }).catch(viaImg) : viaImg();
     // if the phone cannot shrink it, keep the original (up to 4.5MB)
     return p.catch(function () { if (file.size && file.size < 4.5 * 1024 * 1024) return file; throw new Error('big'); });
+  }
+  // one 📷 per row; the choice sheet works the same on Android and iPhone
+  function pickPhoto(it) {
+    if (!it) return;
+    J.sheet('<h3>📷 תמונה לסעיף</h3><p class="muted small">' + esc(it.label) + '</p><div class="stack">' +
+      '<label class="btn btn-primary">📷 צילום עכשיו<input type="file" accept="image/*" capture="environment" data-sp hidden></label>' +
+      '<label class="btn btn-line">🖼️ בחירה מהגלריה<input type="file" accept="image/*" data-sp hidden></label>' +
+      '<button class="btn btn-ghost" id="spNo">ביטול</button></div>');
+    $('spNo').onclick = J.closeSheet;
+    document.querySelectorAll('#sheet [data-sp]').forEach(function (inp) {
+      inp.onchange = function () { var f = inp.files && inp.files[0]; J.closeSheet(); if (f && F) addPhoto(it, f); };
+    });
   }
   function camBusy(id, on) { var c = $('cam-' + id); if (c) c.classList.toggle('busy', on); }
   function addPhoto(it, file) {
@@ -763,7 +771,7 @@
     save(row);
     J.closeSheet(); F = null;
     toast(status === 'done' ? 'הביקורת נשמרה' : 'נשמרה כביקורת חלקית');
-    J.go('report', row.id);
+    J.go('report', row.id, 'replace');
   }
 
   // ---------- drafts ----------
@@ -970,7 +978,7 @@
       }).join('') + '</div>' : '') +
       (photos.length ? '<h3 class="sec">תמונות (' + photos.length + ')</h3><div class="pgrid">' + photos.map(function (x) { return '<figure><img class="thumb" data-path="' + esc(x.p) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' : '') +
       '<div id="xFoot"></div>';
-    $('rBack').onclick = function () { J.go('home'); };
+    $('rBack').onclick = function () { J.back('home'); };
     if (window.JEMS_EXPORT) window.JEMS_EXPORT.mount(m, a);
     loadThumbs(m);
     m.querySelectorAll('.thumb').forEach(function (t) { t.onclick = function () { F = null; viewPhoto(t.dataset.path, false); }; });
@@ -1027,7 +1035,7 @@
       '<div class="tabs"><button data-t="open" class="' + (defTab === 'open' ? 'on' : '') + '">פתוחים</button><button data-t="done" class="' + (defTab === 'done' ? 'on' : '') + '">נסגרו לאחרונה</button></div>' +
       (S.branches.length > 1 ? '<div class="chips" id="dBr"><button class="chip' + (!defBranch ? ' on' : '') + '" data-b="">כל הסניפים</button>' + S.branches.map(function (b) { return '<button class="chip' + (defBranch === b.id ? ' on' : '') + '" data-b="' + b.id + '">' + esc(b.name) + '</button>'; }).join('') + '</div>' : '') +
       '<div id="dList"><div class="loading"><span class="spin"></span></div></div>';
-    $('dBack').onclick = function () { J.go('home'); };
+    $('dBack').onclick = function () { J.back('home'); };
     $('dNew').onclick = newDefect;
     m.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { defTab = b.dataset.t; viewDefects(m); }; });
     m.querySelectorAll('#dBr .chip').forEach(function (b) { b.onclick = function () { defBranch = b.dataset.b; viewDefects(m); }; });

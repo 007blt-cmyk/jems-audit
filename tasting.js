@@ -111,7 +111,7 @@
       '<button class="btn btn-line addish" id="tAdd">＋ הוספת מנה</button>' +
       '<label class="field"><span>📝 סיכום בשורה אחת</span><input class="input" id="tSum" value="' + esc(row.data.summary || '') + '" placeholder="לא חובה"></label>' +
       '<button class="btn btn-primary" id="tEnd">💾 סיום הבדיקה</button>';
-    $('tBack').onclick = function () { J.go('home'); };
+    $('tBack').onclick = function () { J.back('home'); };
     $('tFinish').onclick = $('tEnd').onclick = openFinish;
     $('tAdd').onclick = openPicker;
     $('tSum').onchange = function () { row.data.summary = this.value.trim(); save(row); };
@@ -358,7 +358,7 @@
     save(row);
     J.closeSheet(); TF = null; document.body.classList.remove('in-tasting');
     toast(status === 'done' ? 'בדיקת המנות נשמרה' : 'נשמרה כבדיקה חלקית');
-    J.go('report', row.id);
+    J.go('report', row.id, 'replace');
   }
 
   // ---------- list pill ----------
@@ -404,7 +404,7 @@
       }).join('') + '</div>' +
       (photos.length ? '<h3 class="sec">תמונות (' + photos.length + ')</h3><div class="pgrid">' + photos.map(function (x) { return '<figure><img class="thumb" data-path="' + esc(x.p) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' : '') +
       '<p class="muted small center">ציון מנות נפרד מציון הסניף ולא נכנס אליו.</p><div id="xFoot"></div>';
-    $('rBack').onclick = function () { J.go('home'); };
+    $('rBack').onclick = function () { J.back('home'); };
     var set = function (prev) {
       if (window.JEMS_EXPORT) window.JEMS_EXPORT.mount(m, a, { prev: prev });
       if (prev && s != null) { var dl = r1(s - prev.result.score5), el = $('rPrev'); if (el) { el.hidden = false; el.textContent = 'מול בדיקה קודמת ' + fmtDelta(dl) + ' ' + arrow(dl); } }
@@ -455,7 +455,7 @@
       '<div class="chips" id="lBr"><button class="chip' + (!LV.br ? ' on' : '') + '" data-b="">כל הסניפים</button>' + S.branches.map(function (b) { return '<button class="chip' + (LV.br === b.id ? ' on' : '') + '" data-b="' + b.id + '">' + esc(b.name) + '</button>'; }).join('') +
       (admin ? '<button class="chip' + (LV.hidden ? ' on' : '') + '" id="lHid">🙈 מוסתרות</button>' : '') + '</div>' +
       '<div id="lList"><div class="loading"><span class="spin"></span></div></div>';
-    $('lBack').onclick = function () { J.go(admin ? 'settings' : 'me'); };
+    $('lBack').onclick = function () { J.back(admin ? 'settings' : 'me'); };
     var nw = $('lNew'); if (nw) nw.onclick = function () { editDish(null); };
     $('lQ').oninput = function () { LV.q = this.value; drawLib(); };
     m.querySelectorAll('#lBr [data-b]').forEach(function (b) { b.onclick = function () { LV.br = b.dataset.b; viewLib(m); }; });
