@@ -217,7 +217,9 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     window.scrollTo(0, 0);
     var av = A().views;
     if (av[tab]) { av[tab](m, state.param); return; }
-    ({ home: viewHome, trends: viewTrends, history: viewHistory, me: viewMe, settings: viewSettings }[tab] || viewHome)(m);
+    var own = { home: viewHome, trends: viewTrends, history: viewHistory, me: viewMe, settings: viewSettings };
+    if (!own[tab] && tab !== 'home') { go('home'); return; }
+    own[tab](m);
   }
 
   function emptyBox(ico, title, text, btnLabel, btnId) {
@@ -268,7 +270,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<button class="btn btn-primary" id="saveName">שמרו שם</button></div>') +
       (state.roles.length ? '<h3 class="sec">כלים</h3><div class="menu"><button class="btn" id="libBtn">🍽️ ספריית מנות</button>' +
         (isAdmin() ? '<button class="btn" id="mlBtn">🕵️ קישורי לקוח סמוי</button><button class="btn" id="setRow">⚙️ הגדרות</button>' : '') +
-        '<button class="btn" id="treeBtn">🌳 עץ המערכת</button><button class="btn" id="fbBtn">💬 משוב לתומר</button></div>' : '') +
+        '<button class="btn" id="fbBtn">💬 משוב לתומר</button></div>' : '') +
       '<h3 class="sec">כללי</h3><div class="menu">' +
       '<button class="btn" id="themeRow">' + (theme() === 'light' ? '🌙 מעבר למצב לילה' : '☀️ מעבר למצב יום') + '</button>' +
       '<button class="btn" id="outBtn">🚪 התנתקות</button></div>' +
@@ -278,7 +280,6 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     var lb = document.getElementById('libBtn'); if (lb) lb.onclick = function () { go('dishes'); };
     var ml = document.getElementById('mlBtn'); if (ml) ml.onclick = function () { go('mlinks'); };
     var sr = document.getElementById('setRow'); if (sr) sr.onclick = function () { go('settings'); };
-    var tb = document.getElementById('treeBtn'); if (tb) tb.onclick = function () { go('tree'); };
     var fb = document.getElementById('fbBtn'); if (fb) fb.onclick = function () { window.JEMS_SETTINGS.feedback({ screen: 'me' }); };
     var en = document.getElementById('editName'); if (en) { en.onclick = function () { state.editName = true; viewMe(m); }; return; }
     document.getElementById('saveName').onclick = function () {
@@ -328,7 +329,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function onSession(session) {
     // guest page of an invite link: no account needed, no app shell
     // all the scripts must be loaded first: the session can arrive before the last one runs
-    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT || !window.JEMS_SETTINGS || !window.JEMS_SETTINGS2 || !window.JEMS_TREE) { setTimeout(function () { onSession(session); }, 40); return; }
+    if (!window.JEMS_MYSTERY || !window.JEMS_TRENDS || !window.JEMS_EXPORT || !window.JEMS_SETTINGS || !window.JEMS_SETTINGS2) { setTimeout(function () { onSession(session); }, 40); return; }
     var gm = /^#m\/([A-Za-z0-9]+)/.exec(location.hash || '');
     if (gm) { window.JEMS_MYSTERY.guest(gm[1]); return; }
     if (!session) { booted = null; state.me = null; state.roles = []; renderEmail(); return; }
