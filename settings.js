@@ -239,7 +239,7 @@
   }
   function inviteMsg(v) {
     var role = roleName(v.roles[0]);
-    return "שלום! הוזמנת למערכת הביקורת של JEM'S, בתפקיד " + role + '.\n' +
+    return "שלום! הוזמנתם ל-JEM'S Check, מערכת הביקורת של JEM'S, בתפקיד " + role + '.\n' +
       'נכנסים כאן: ' + SITE + '\n' +
       'מקלידים את המייל ' + v.email + ' ומקבלים קוד של ' + ((window.JEMS_CONFIG || {}).codeLength || 8) + ' ספרות. בלי סיסמה.\n' +
       'כדאי להוסיף את האתר למסך הבית בטלפון.\n' +
@@ -255,7 +255,7 @@
       '<button class="btn btn-line" id="mMail"><span>✉️</span> <b>אפליקציית המייל</b></button>' +
       '<button class="btn btn-line" id="mCp"><span>📋</span> <b>העתקה</b></button></div>' +
       '<button class="btn btn-ghost" id="mDone">סגירה</button>');
-    var subj = "הזמנה למערכת הביקורת של JEM'S", e = encodeURIComponent;
+    var subj = "הזמנה ל-JEM'S Check", e = encodeURIComponent;
     function open(u) { var w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; }
     $('mWa').onclick = function () { open('https://wa.me/?text=' + e(text)); };
     $('mGm').onclick = function () { open('https://mail.google.com/mail/?view=cm&fs=1&to=' + e(v.email) + '&su=' + e(subj) + '&body=' + e(text)); };

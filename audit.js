@@ -6,7 +6,7 @@
 
   var REASONS = ['אין זמן', 'הפרעה תפעולית', 'סניף סגור חלקית', 'אחר'];
   var DAY = 86400000;
-  var SIG = "_מערכת הביקורת של JEM'S_";
+  var SIG = "_JEM'S Check_";
 
   // ---------- small helpers ----------
   function uuid() {
