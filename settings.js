@@ -467,7 +467,7 @@
     if (!guard(m)) return;
     var l = scList();
     m.innerHTML = head('קיצורי ייצוא', 'כפתור אחד בכל דוח', '<button class="btn btn-sm" id="scNew">＋ קיצור</button>') +
-      '<p class="muted small">הקיצורים מופיעים בכל דוח, ליד "שיתוף וייצוא", אצל כל המשתמשים. למשל "דוח לדניאל": סיכום במייל לדניאל, בלחיצה אחת.</p>' +
+      '<p class="muted small">הקיצורים מופיעים בכל דוח, ליד "שיתוף וייצוא", אצל כל המשתמשים. למשל "סיכום במייל": הסיכום נפתח במייל, עם הנמענים שבחרתם, בלחיצה אחת.</p>' +
       (l.length ? '<div class="list">' + l.map(function (x, i) {
         return '<button class="item tap" data-sc="' + i + '"><div class="t"><b>' + esc(x.e || '⚡') + ' ' + esc(x.name) + '</b><small>' + esc(scDesc(x)) + '</small></div><span class="go" aria-hidden="true">←</span></button>';
       }).join('') + '</div>' : J.emptyBox('⚡', 'עוד אין קיצורים', 'קיצור שומר "מה" ו"לאן" בלחיצה אחת. למשל סיכום בוואטסאפ, או דוח במייל לדניאל.', '＋ קיצור ראשון', 'scFirst'));
@@ -491,7 +491,7 @@
       var wl = W[x.what].where.filter(function (k) { return k !== 'share' || !!navigator.share || x.where === 'share'; });
       if (wl.indexOf(x.where) < 0) x.where = wl[0];
       J.sheet('<h3>' + (idx == null ? '＋ קיצור חדש' : '✏️ עריכת קיצור') + '</h3>' +
-        '<label class="field"><span>שם הכפתור</span><input class="input" id="scName" value="' + esc(x.name) + '" placeholder="למשל: דוח לדניאל" maxlength="40"></label>' +
+        '<label class="field"><span>שם הכפתור</span><input class="input" id="scName" value="' + esc(x.name) + '" placeholder="למשל: סיכום במייל" maxlength="40"></label>' +
         '<div class="lbl">אייקון</div><div class="chips emo" id="scE">' + EMOJI.map(function (e) { return '<button class="chip' + (x.e === e ? ' on' : '') + '" data-e="' + e + '" aria-label="אייקון ' + e + '" aria-pressed="' + (x.e === e) + '">' + e + '</button>'; }).join('') + '</div>' +
         '<div class="lbl">מה לשלוח?</div><div class="chips" id="scW">' + Object.keys(W).map(function (k) { return '<button class="chip' + (x.what === k ? ' on' : '') + '" data-w="' + k + '" aria-pressed="' + (x.what === k) + '">' + W[k].e + ' ' + W[k].n + '</button>'; }).join('') + '</div>' +
         '<div class="lbl">לאן?</div><div class="chips" id="scR">' + wl.map(function (k) { return '<button class="chip' + (x.where === k ? ' on' : '') + '" data-r="' + k + '" aria-pressed="' + (x.where === k) + '">' + R[k].e + ' ' + R[k].n + '</button>'; }).join('') + '</div>' +
