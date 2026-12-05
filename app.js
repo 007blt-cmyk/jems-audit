@@ -74,9 +74,9 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<img class="ink ink-light ' + name + '" src="icons/' + name + '-light-ink.png" alt="" aria-hidden="true">';
   }
   function brand() {
-    return '<div class="brand">' + logoImg('logo', 'JEM\'S Beer Factory') + '<h1 dir="ltr">JEM\'S Check</h1><small>מערכת ביקורת ותפעול</small></div>';
+    return '<div class="brand">' + logoImg('logo', 'JEM\'S Beer Factory') + '<h1 dir="ltr">JEM\'S Checker</h1><small>מערכת ביקורת ותפעול</small></div>';
   }
-  // personal signature on screens. Reports carry "JEM'S Check" instead, whoever sends them.
+  // personal signature on screens. Reports carry "JEM'S Checker" instead, whoever sends them.
   var SIGN = '<p class="sig">תומר בר-לוי · סמנכ"ל תפעול</p>';
   function renderEmail(err) {
     h('<div class="login"><div class="glow"></div>' + brand() +

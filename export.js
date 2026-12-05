@@ -136,7 +136,7 @@
       }
       if (rows.length > max) { c.fillStyle = '#b3a48c'; c.font = '500 30px ' + F; c.fillText('ועוד ' + (rows.length - max) + ' בדוח המלא', W - P, y0 + max * rh + 4); }
       c.fillStyle = '#7d6f5b'; c.font = '500 28px ' + F; c.textAlign = 'center';
-      c.fillText("JEM'S Check", W / 2, H - 48);
+      c.fillText("JEM'S Checker", W / 2, H - 48);
       return new Promise(function (res2, rej) { cv.toBlob(function (b) { b ? res2(b) : rej(new Error('blob')); }, 'image/png'); });
     });
   }
@@ -181,7 +181,7 @@
     var now = new Date();
     pa.innerHTML = '<div class="phead"><img src="icons/logo-dark-ink.png" alt="JEM\'S"><div><b>דוח ' + esc(J.TYPE_NAMES[a.type] || '') + '</b><small>הופק ' + whenText(now) + ' · ' + esc(J.displayName()) + '</small></div></div>';
     pa.appendChild(cl);
-    var pf = document.createElement('p'); pf.className = 'pfoot'; pf.textContent = "JEM'S Check"; pa.appendChild(pf);
+    var pf = document.createElement('p'); pf.className = 'pfoot'; pf.textContent = "JEM'S Checker"; pa.appendChild(pf);
     var theme = document.documentElement.dataset.theme, oldTitle = document.title;
     document.documentElement.dataset.theme = 'light';
     document.title = title(a).replace(/ · /g, ' - ');
@@ -451,7 +451,7 @@
       else h += '<p class="muted small center">צפייה בלבד. עריכה ומחיקה אפשריות 24 שעות מהסיום, ואחר כך רק למנהל-על.</p>';
     }
     if (window.JEMS_SETTINGS) h += '<div class="center"><button class="btn btn-ghost btn-sm" id="xFb">💬 משוב על הדוח</button></div>';
-    h += '<p class="sig-r" dir="ltr">JEM\'S Check</p>';
+    h += '<p class="sig-r" dir="ltr">JEM\'S Checker</p>';
     el.innerHTML = h;
     var fb = $('xFb'); if (fb) fb.onclick = function () { window.JEMS_SETTINGS.feedback({ audit_id: a.id, screen: 'report' }); };
   }

@@ -412,7 +412,7 @@
         pageAll('feedback', '*', 'created_at')
       ]).then(function (r) {
         for (var i = 0; i < 2; i++) if (r[i].error) throw r[i].error;
-        var data = { app: "JEM'S Check", version: (window.JEMS_CONFIG || {}).version, exported_at: new Date().toISOString(), by: S.me.email || S.me.id,
+        var data = { app: "JEM'S Checker", version: (window.JEMS_CONFIG || {}).version, exported_at: new Date().toISOString(), by: S.me.email || S.me.id,
           branches: r[0].data, settings: r[1].data, dishes: r[2], audits: r[3], long_term_defects: r[4], mystery_links: r[5], feedback: r[6] };
         var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         var d = new Date(), p2 = function (n) { return String(n).padStart(2, '0'); };
