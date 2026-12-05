@@ -88,7 +88,7 @@
 
   // ---------- start an internal visit ----------
   function summaryLine() {
-    var t = tpl(); if (!t.stages) return 'התבנית לא נטענה. התחברו לרשת ונסה שוב.';
+    var t = tpl(); if (!t.stages) return 'התבנית לא נטענה. התחברו לרשת ונסו שוב.';
     var n = 0; t.stages.forEach(function (s) { n += s.items.length; });
     return t.stages.length + ' שלבים · ' + n + ' סעיפים · זמנים, מחירים ושאלת בירה';
   }
@@ -103,7 +103,7 @@
   }
   function start(bid) {
     var t = tpl();
-    if (!t.stages) { toast('תבנית הלקוח הסמוי לא נטענה. התחברו לרשת ונסה שוב.'); J.closeSheet(); return; }
+    if (!t.stages) { toast('תבנית הלקוח הסמוי לא נטענה. התחברו לרשת ונסו שוב.'); J.closeSheet(); return; }
     var qs = t.beer_questions || [];
     var pick = function (idx) {
       var row = {
@@ -140,7 +140,7 @@
     $('dGo').onclick = function () { J.closeSheet(); discreet(); };
     $('dNo').onclick = J.closeSheet;
   }
-  function saveState() { return MF.guest ? '📱 נשמר בטלפון' : I.pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר'; }
+  function saveState() { return MF.guest ? '📱 נשמר בטלפון' : I.pendingCount() ? (navigator.onLine ? 'שולחים…' : '📱 נשמר בטלפון') : '☁️ נשמר'; }
   function renderForm() {
     var m = main(); if (!m || !MF) return;
     var row = MF.row, res = compute(row), st = steps(row), b = MF.guest ? { name: MF.branchName } : I.branch(row.branch_id);
@@ -511,7 +511,7 @@
       '<div class="bigscore t-' + tone(res.score10, c) + '"><b>' + fmt1(res.score10) + '</b><span>מתוך 10 · נבדק ' + Math.round(res.coverage) + '%</span></div>' +
       (missing ? '<div class="notice">' + missing + ' סעיפים בלי תשובה.</div>' : '<div class="notice ok">כל הסעיפים נענו 👏</div>') +
       (res.mismatches ? '<div class="notice bad">❗ ' + mmText(res.mismatches) + ' לספרייה.</div>' : '') +
-      '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיים ושמור</button>' +
+      '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיום ושמירה</button>' +
       '<button class="btn btn-line" id="fPart">⏹️ סגירה בלי להשלים</button>' +
       '<button class="btn btn-ghost" id="fCont">המשיכו למלא</button></div>');
     $('fCont').onclick = J.closeSheet;
@@ -673,7 +673,7 @@
     $('lNew').onclick = newLink;
     sb.from('mystery_links').select('*').order('created_at', { ascending: false }).limit(100).then(function (r) {
       var el = $('lkList'); if (!el) return;
-      if (r.error) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסה שוב.', '', ''); return; }
+      if (r.error) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסו שוב.', '', ''); return; }
       var rows = r.data || [];
       if (!rows.length) { el.innerHTML = J.emptyBox('🔗', 'עוד אין קישורים', 'צרו קישור, שלחו אותו למבקר מבחוץ, והוא ימלא את הטופס מהטלפון. בלי חשבון ובלי ציון.', '＋ קישור לקוח סמוי', 'lNew2'); $('lNew2').onclick = newLink; return; }
       el.innerHTML = '<div class="list">' + rows.map(function (l) {
@@ -766,7 +766,7 @@
   }
   function gErr(f) {
     var m = { used: ['✅', 'הטופס כבר נשלח', 'הקישור הזה כבר שימש לשליחה, ולכן הוא סגור. תודה!'],
-      expired: ['⌛', 'פג תוקף הקישור', 'הקישור היה בתוקף עד ' + (f.valid_to ? f.valid_to.split('-').reverse().join('/') : '') + '. בקשו קישור חדש ממי ששלח לך.'],
+      expired: ['⌛', 'פג תוקף הקישור', 'הקישור היה בתוקף עד ' + (f.valid_to ? f.valid_to.split('-').reverse().join('/') : '') + '. בקשו קישור חדש ממי ששלח לכם.'],
       not_yet: ['🗓️', 'הקישור עוד לא פעיל', 'אפשר למלא החל מ-' + (f.valid_from ? f.valid_from.split('-').reverse().join('/') : '') + '.'],
       not_found: ['🔍', 'הקישור לא נמצא', 'אולי הוא בוטל, או שחסר בו חלק. בקשו קישור חדש.'] }[f.error] || ['⚠️', 'משהו השתבש', 'נסו שוב מאוחר יותר.'];
     guestMsg(m[0], m[1], m[2]);
@@ -787,7 +787,7 @@
     $('gBack').onclick = J.closeSheet;
     $('gSend').onclick = function () {
       if (!navigator.onLine) { toast('אין קליטה. הטופס שמור בטלפון, שלחו כשתחזור הקליטה.'); return; }
-      var btn = this; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> שולח…';
+      var btn = this; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> שולחים…';
       var r2 = I.clone(row); packResult(r2);
       var payload = { data: r2.data, dept_snap: r2.dept_snap, result: r2.result, coverage: r2.coverage, not_representative: res.not_representative, started_at: r2.started_at };
       delete payload.data.disc_offered; delete payload.data.last_step;

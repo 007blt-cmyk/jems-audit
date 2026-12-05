@@ -96,7 +96,7 @@
     loadLib(true).then(function () { if (TF && TF.row === row) renderForm(); });
     renderForm();
   }
-  function saveState() { return I.pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר'; }
+  function saveState() { return I.pendingCount() ? (navigator.onLine ? 'שולחים…' : '📱 נשמר בטלפון') : '☁️ נשמר'; }
   function renderForm() {
     var m = main(); if (!m || !TF) return;
     var row = TF.row, b = I.branch(row.branch_id), res = compute(row), ds = row.data.dishes;
@@ -327,10 +327,11 @@
       '<div class="bigscore t-' + tone5(res.score5, cl) + '"><b>' + fmt1(res.score5) + '</b><span>מתוך 5 · נבדק ' + Math.round(res.coverage) + '%</span></div>' +
       (missing ? '<div class="notice">' + missing + ' דירוגים חסרים' + (empty ? ' · ' + empty + ' מנות בלי דירוג בכלל, ולא ייכנסו לציון' : '') + '.</div>' : '<div class="notice ok">כל המנות דורגו 👏</div>') +
       '<label class="field"><span>📝 סיכום בשורה אחת</span><input class="input" id="fSum" value="' + esc(row.data.summary || '') + '" placeholder="לא חובה"></label>' +
-      '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיים ושמור</button>' +
+      '<div class="stack"><button class="btn btn-primary" id="fDone">💾 סיום ושמירה</button>' +
       '<button class="btn btn-line" id="fPart">⏹️ סגירה בלי להשלים</button>' +
       '<button class="btn btn-ghost" id="fCont">המשיכו לבדוק</button></div>');
     function keep() { row.data.summary = $('fSum').value.trim(); }
+    $('fSum').oninput = function () { keep(); save(row); var s = $('tSum'); if (s) s.value = row.data.summary; };
     $('fCont').onclick = function () { keep(); save(row); J.closeSheet(); var s = $('tSum'); if (s) s.value = row.data.summary; };
     $('fDone').onclick = function () {
       keep();

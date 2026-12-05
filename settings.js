@@ -125,7 +125,7 @@
     if (!navigator.onLine && !U.data) { $('uBody').innerHTML = J.emptyBox('📡', 'אין קליטה', 'רשימת המשתמשים נטענת מהענן.', 'נסו שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); }; return; }
     loadUsers().then(drawUsers, function () {
       if (U.data) { drawUsers(U.data); return; }
-      var el = $('uBody'); if (!el) return; el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדקו חיבור ונסה שוב.', 'נסו שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); };
+      var el = $('uBody'); if (!el) return; el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדקו חיבור ונסו שוב.', 'נסו שוב', 'uRetry'); $('uRetry').onclick = function () { viewUsers(m); };
     });
   }
   function drawUsers(d) {
@@ -263,7 +263,7 @@
       '<button class="btn btn-line" id="mCp"><span>📋</span> <b>העתקה</b></button></div>' +
       '<button class="btn btn-ghost" id="mDone">סגירה</button>');
     var subj = "הזמנה ל-JEM'S Checker", e = encodeURIComponent;
-    function open(u) { var w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; }
+    function open(u) { var w = window.open(u, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = u; }
     $('mWa').onclick = function () { open('https://wa.me/?text=' + e(text)); };
     $('mGm').onclick = function () { open('https://mail.google.com/mail/?view=cm&fs=1&to=' + e(v.email) + '&su=' + e(subj) + '&body=' + e(text)); };
     $('mMail').onclick = function () { location.href = 'mailto:' + e(v.email) + '?subject=' + e(subj) + '&body=' + e(text); };
@@ -567,7 +567,7 @@
       var text = $('fbT').value.trim();
       if (!text) { toast('כתבו משהו קודם'); $('fbT').focus(); return; }
       if (!navigator.onLine) { toast('אין קליטה. נסו שוב כשיש חיבור, הטקסט נשאר כאן.'); return; }
-      var b = this; busy(b, true, 'שולח…');
+      var b = this; busy(b, true, 'שולחים…');
       var up = file ? I.compress(file).then(function (bl) {
         var path = 'feedback/' + S.me.id + '/' + Date.now() + '.jpg';
         return sb.storage.from('photos').upload(path, bl, { contentType: bl.type || 'image/jpeg', upsert: false }).then(function (r) { return r.error ? null : path; });
@@ -593,7 +593,7 @@
     sb.from('feedback').select('id,created_at,screen,audit_id,text,photo,status,handled_at,profiles!feedback_user_id_fkey(full_name,email)').eq('status', fbTab)
       .order(fbTab === 'open' ? 'created_at' : 'handled_at', { ascending: false }).limit(100).then(function (r) {
         var el = $('fbList'); if (!el) return;
-        if (r.error) { el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדקו חיבור ונסה שוב.', 'נסו שוב', 'fbR'); $('fbR').onclick = function () { viewFeedback(m); }; return; }
+        if (r.error) { el.innerHTML = J.emptyBox('📡', 'הרשימה לא נטענה', 'בדקו חיבור ונסו שוב.', 'נסו שוב', 'fbR'); $('fbR').onclick = function () { viewFeedback(m); }; return; }
         var rows = r.data || [];
         if (fbTab === 'open') { fbOpen = rows.length; paintBadge(); }
         if (!rows.length) { el.innerHTML = J.emptyBox(fbTab === 'open' ? '📭' : '✅', fbTab === 'open' ? 'אין משוב חדש' : 'עוד לא סומן כלום כטופל', fbTab === 'open' ? 'כשמישהו ילחץ "💬 משוב" באפליקציה, ההודעה תופיע כאן.' : 'משוב שתסמן "✓ טופל" יעבור לכאן.', '', ''); return; }

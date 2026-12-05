@@ -231,7 +231,7 @@
     var el = $('hist'); if (!el) return;
     var c = $('hCount');
     if (!H.rows.length) {
-      if (H.err) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסה שוב.', 'נסו שוב', 'hRetry'); $('hRetry').onclick = reload; if (c) c.textContent = ''; paintMore(); return; }
+      if (H.err) { el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסו שוב.', 'נסו שוב', 'hRetry'); $('hRetry').onclick = reload; if (c) c.textContent = ''; paintMore(); return; }
       var filtered = activeFilters() || H.q;
       el.innerHTML = filtered ? J.emptyBox('🔎', 'לא נמצאו ביקורות', 'נסו לשנות את הסינון או את החיפוש.', 'ניקוי הכל', 'hNone')
         : J.emptyBox('🗂️', 'ההיסטוריה ריקה', 'כל ביקורת שתסיימו תישמר כאן, עם סינון לפי סניף, סוג, תאריך ומבקר.', 'התחלת ביקורת', 'hNew');
@@ -271,7 +271,7 @@
     bindChips('tDays', function (v) { T.days = Number(v); T.cache = null; viewTrends(m); });
     load().then(function (d) { if ($('tBody')) draw(d); }, function () {
       var el = $('tBody'); if (!el) return;
-      el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסה שוב.', 'נסו שוב', 'tRetry');
+      el.innerHTML = J.emptyBox('📡', 'לא הצלחנו לטעון', 'בדקו חיבור לרשת ונסו שוב.', 'נסו שוב', 'tRetry');
       $('tRetry').onclick = function () { T.cache = null; viewTrends(m); };
     });
   }

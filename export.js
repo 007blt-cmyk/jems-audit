@@ -159,7 +159,8 @@
     if (!navigator.share) { I.copy(text); return; }
     navigator.share({ title: ttl, text: text }).catch(function (e) { if (e && e.name !== 'AbortError') I.copy(text); });
   }
-  function openUrl(u) { var w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; }
+  // window.open with 'noopener' always returns null, so the old fallback also moved the app itself away (05/12)
+  function openUrl(u) { var w = window.open(u, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = u; }
   function mailUrl(app, to, subject, body) {
     var e = encodeURIComponent;
     if (app === 'gmail') return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + e(to.join(',')) + '&su=' + e(subject) + '&body=' + e(body);
@@ -424,7 +425,7 @@
     var ctx = CUR, el = $('xBar'); if (!ctx || !el) return;
     var a = ctx.a, l = I.lsGet(lastKey(a), null), ll = lastLabel(l);
     var pend = I.editing(a.id), ce = canEdit(a), lean = J.lean && J.lean();
-    el.innerHTML = (pend ? '<div class="notice xpend"><b>✏️ יש כאן עריכה שעוד לא נשמרה</b><p class="small muted">מה שמוצג כולל את השינויים. הם יישלחו רק אחרי "סיים ושמור".</p>' +
+    el.innerHTML = (pend ? '<div class="notice xpend"><b>✏️ יש כאן עריכה שעוד לא נשמרה</b><p class="small muted">מה שמוצג כולל את השינויים. הם יישלחו רק אחרי "סיום ושמירה".</p>' +
         '<div class="row2"><button class="btn btn-sm" id="xCont">המשיכו לערוך</button><button class="btn btn-sm btn-line" id="xCancel">ביטול שינויים</button></div></div>' : '') +
       (lean ? '<div class="stack xbar"><button class="btn btn-primary" id="xWa">📤 שלחו לקבוצה בוואטסאפ</button></div><details class="xmore"><summary>אפשרויות נוספות</summary>' : '') +
       '<div class="stack xbar"><button class="btn ' + (lean ? 'btn-line' : 'btn-primary') + '" id="xOpen">📤 שיתוף וייצוא</button>' +

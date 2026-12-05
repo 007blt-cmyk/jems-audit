@@ -102,8 +102,8 @@
     if (!el) { el = document.createElement('div'); el.id = 'syncbar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     if (!n) { el.className = ''; el.textContent = ''; return; }
     el.className = 'show' + (navigator.onLine ? '' : ' off');
-    el.textContent = navigator.onLine ? '⏳ שולח לענן…' : '📱 נשמר בטלפון, ממתין לשליחה';
-    var f = $('saveState'); if (f) f.textContent = navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון';
+    el.textContent = navigator.onLine ? '⏳ שולחים לענן…' : '📱 נשמר בטלפון, ממתין לשליחה';
+    var f = $('saveState'); if (f) f.textContent = navigator.onLine ? 'שולחים…' : '📱 נשמר בטלפון';
   }
   function permanent(err) { return err && (err.code === '42501' || err.code === '23503' || err.code === '23514' || err.code === '22P02' || /row-level security/i.test(err.message || '')); }
 
@@ -151,7 +151,7 @@
           if (!blob) { setPhotoq(photoq().filter(function (x) { return x !== path; })); return; }
           return sb.storage.from('photos').upload(path, blob, { upsert: true, contentType: 'image/jpeg' }).then(function (r) {
             if (r.error && !/exists|Duplicate/i.test(r.error.message || '')) {
-              if (/row-level|security|403|Unauthorized/i.test(r.error.message || '')) { setPhotoq(photoq().filter(function (x) { return x !== path; })); return; }
+              if (/row-level|security|403|Unauthorized/i.test(r.error.message || '')) { setPhotoq(photoq().filter(function (x) { return x !== path; })); toast('תמונה אחת לא נשמרה בענן: אין הרשאה לסניף הזה.'); return idbDel(path); }
               throw r.error;
             }
             setPhotoq(photoq().filter(function (x) { return x !== path; }));
@@ -319,7 +319,7 @@
       c.onclick = function () { document.querySelectorAll('#shChips .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); };
     });
     var g = $('goAudit'); if (g) g.onclick = function () {
-      if (g.disabled) return; g.disabled = true; g.innerHTML = '<span class="spin"></span> פותח…';
+      if (g.disabled) return; g.disabled = true; g.innerHTML = '<span class="spin"></span> פותחים…';
       var sh = document.querySelector('#shChips .chip.on');
       if (isMy) { M().start(bid); return; }
       var mgr = $('mgrIn').value.trim(); lsSet(key('lastmgr-' + bid), mgr);
@@ -431,7 +431,7 @@
     m.innerHTML =
       '<div class="fhead">' +
       '<button class="icon-btn" id="fBack" aria-label="חזרה לבית">→</button>' +
-      '<div class="ft"><b>' + editTag(row) + esc(J.TYPE_NAMES[row.type]) + ' · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + (pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר') + '</span> · ' + res.answered + '/' + res.total + '</small></div>' +
+      '<div class="ft"><b>' + editTag(row) + esc(J.TYPE_NAMES[row.type]) + ' · ' + esc(b ? b.name : '') + '</b><small><span id="saveState">' + (pendingCount() ? (navigator.onLine ? 'שולחים…' : '📱 נשמר בטלפון') : '☁️ נשמר') + '</span> · ' + res.answered + '/' + res.total + '</small></div>' +
       '<button class="btn btn-sm" id="fFinish">סיום</button></div>' +
       '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
       '<div class="dstrip" id="dstrip">' + strip + '</div>' +
@@ -482,7 +482,7 @@
     var res = compute(F.row);
     var pct = res.total ? Math.round(res.answered / res.total * 100) : 0;
     var p = document.querySelector('.prog i'); if (p) p.style.width = pct + '%';
-    var sm = document.querySelector('.fhead small'); if (sm) sm.innerHTML = '<span id="saveState">' + (pendingCount() ? (navigator.onLine ? 'שולח…' : '📱 נשמר בטלפון') : '☁️ נשמר') + '</span> · ' + res.answered + '/' + res.total;
+    var sm = document.querySelector('.fhead small'); if (sm) sm.innerHTML = '<span id="saveState">' + (pendingCount() ? (navigator.onLine ? 'שולחים…' : '📱 נשמר בטלפון') : '☁️ נשמר') + '</span> · ' + res.answered + '/' + res.total;
     depts().forEach(function (d, i) {
       var c = document.querySelector('.dchip[data-d="' + i + '"]'); if (!c) return;
       var x = res.depts[d.id];
@@ -596,7 +596,7 @@
     });
     root.querySelectorAll('[data-temp]').forEach(function (inp) {
       var it = find(inp.dataset.temp);
-      inp.oninput = function () { inp.value = inp.value.replace(/[^\d.\-]/g, ''); };
+      inp.oninput = function () { inp.value = inp.value.replace(/,/g, '.').replace(/[^\d.\-]/g, ''); };
       inp.onchange = function () {
         if (!F || !inp.isConnected) return;
         var r = rec(it.id), v = inp.value.trim();
@@ -625,7 +625,7 @@
         '<div class="hint-line">ברירת המחדל: טופל במקום.</div>') +
       '<div class="stack">' +
       '<button class="btn btn-primary" id="flSave">' + (locked ? 'שמירה' : '✔️ טופל במקום') + '</button>' +
-      (locked ? '' : '<button class="btn btn-line" id="flLong">⏳ העבר לארוך טווח</button>') +
+      (locked ? '' : '<button class="btn btn-line" id="flLong">⏳ העברה לארוך טווח</button>') +
       (r.flag && !locked ? '<button class="btn btn-ghost" id="flDel">הסרת דגל</button>' : '') + '</div>');
     var t = $('flText'); setTimeout(function () { t.focus(); t.select(); }, 60);
     function read() { var x = t.value.trim(); if (!x) { toast('כתבו מה צריך לתקן'); t.focus(); return null; } return { text: x, owner: $('flOwner').value.trim() }; }
@@ -785,6 +785,8 @@
       '<button class="btn btn-line" id="fPart">⏹️ סגירה בלי להשלים</button>' +
       '<button class="btn btn-ghost" id="fCont">המשיכו לבדוק</button></div>');
     function keep() { row.data.highlight = $('fHi').value.trim(); row.data.summary = $('fSum').value.trim(); }
+    // closing the sheet by tapping outside keeps what was typed
+    $('fHi').oninput = $('fSum').oninput = function () { keep(); save(row); };
     $('fCont').onclick = function () { keep(); save(row); J.closeSheet(); };
     $('fDone').onclick = function () { keep(); if (missing) { openPartial(true); return; } finish('done', null); };
     $('fPart').onclick = function () { keep(); openPartial(false); };

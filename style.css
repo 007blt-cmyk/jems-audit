@@ -8,7 +8,7 @@
 }
 [data-theme="dark"] {
   --bg: #16120d; --bg-2: #1d1812; --surface: #241e16; --surface-2: #2e261c;
-  --line: #3a3024; --text: #f5ecdd; --muted: #b3a48c; --faint: #7d6f5b;
+  --line: #3a3024; --text: #f5ecdd; --muted: #b3a48c; --faint: #9a8668;
   --gold: #e0b45c; --amber: #f0922f; --on-gold: #1a1209;
   --ok: #6fcf8e; --warn: #f2c14e; --bad: #ff7a6b;
   --shadow: 0 10px 30px rgba(0,0,0,.45);
@@ -16,9 +16,9 @@
 }
 [data-theme="light"] {
   --bg: #f8f3ea; --bg-2: #f1e9dc; --surface: #ffffff; --surface-2: #faf5ec;
-  --line: #e6dac6; --text: #24190d; --muted: #6e5b42; --faint: #9a8668;
-  --gold: #9c6a12; --amber: #c7660f; --on-gold: #ffffff;
-  --ok: #1e7f45; --warn: #9a6b00; --bad: #c0392b;
+  --line: #e6dac6; --text: #24190d; --muted: #6e5b42; --faint: #7a6850;
+  --gold: #8a5c0c; --amber: #b35a0c; --on-gold: #ffffff;
+  --ok: #1e7f45; --warn: #8a5f00; --bad: #c0392b;
   --shadow: 0 10px 26px rgba(80,55,20,.12);
   color-scheme: light;
 }
@@ -136,7 +136,7 @@ h3.sec { font-size: 15px; color: var(--muted); font-weight: 700; margin: 26px 0 
 }
 .nav button {
   background: none; border: 0; height: 100%; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 2px; color: var(--faint); font-size: 12.5px; font-weight: 600;
+  justify-content: center; gap: 2px; color: var(--muted); font-size: 12.5px; font-weight: 600;
 }
 .nav button .i { font-size: 22px; line-height: 1; filter: grayscale(1) opacity(.7); }
 .nav button[aria-current="page"] { color: var(--gold); }
@@ -185,6 +185,9 @@ h3.sec { font-size: 15px; color: var(--muted); font-weight: 700; margin: 26px 0 
   opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s;
 }
 #toast.show { opacity: 1; transform: none; }
+/* with a bottom sheet open the toast moves up, so it never covers the sheet buttons */
+#toast.top { inset: calc(var(--safe-t) + 14px) 16px auto 16px; transform: translateY(-10px); }
+#toast.top.show { transform: none; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
 
 /* ---------- JEM'S logo ---------- */
@@ -208,7 +211,7 @@ button.item, button.stat { width: 100%; text-align: right; font: inherit; color:
 .item.late { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
 .rowx { display: flex; gap: 12px; align-items: center; }
 .link { background: none; border: 0; color: var(--gold); font-weight: 600; font-size: 14px; padding: 6px 0; text-align: right; }
-h3.sec .link { padding: 0; }
+h3.sec .link { padding: 0 4px; min-height: 44px; display: inline-flex; align-items: center; }
 .pills { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .pill-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
 .pill-ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
@@ -222,7 +225,8 @@ h3.sec .link { padding: 0; }
 .btn-line { background: var(--surface); border: 1.5px solid var(--line); color: var(--text); }
 .btn-soft { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); border: 1.5px solid color-mix(in srgb, var(--ok) 40%, var(--line)); margin-bottom: 12px; }
 .btn-danger { background: var(--bad); color: #fff; }
-a.btn { text-decoration: none; }
+a.btn { text-decoration: none; color: var(--text); }
+a.btn.btn-primary { color: var(--on-gold); }
 .stack { display: grid; gap: 10px; margin-top: 8px; }
 .lbl { font-weight: 600; margin: 4px 0 8px; }
 .hint-line { color: var(--muted); font-size: 14px; margin: -4px 0 14px; }
@@ -248,7 +252,7 @@ body.in-form main { padding-bottom: calc(28px + var(--safe-b)); }
 .dstrip::-webkit-scrollbar { display: none; }
 .dchip { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-size: 14px; }
 .dchip b { font-weight: 600; white-space: nowrap; }
-.dchip small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.dchip small { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
 .dchip.done small { color: var(--ok); font-weight: 800; }
 .dchip.has-bad { box-shadow: inset 0 -3px 0 var(--bad); }
 .dchip.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
@@ -308,7 +312,7 @@ details.item summary { cursor: pointer; min-height: 28px; }
 .dcard:has(.remind) .dmain { padding-inline-end: 16px; }
 
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
-.tabs button { min-height: 42px; border: 0; border-radius: 9px; background: none; font-weight: 700; color: var(--muted); }
+.tabs button { min-height: 44px; border: 0; border-radius: 9px; background: none; font-weight: 700; color: var(--muted); }
 .tabs button.on { background: var(--surface); color: var(--gold); box-shadow: var(--shadow); }
 
 #syncbar { position: fixed; top: calc(var(--safe-t) + 66px); inset-inline: 0; margin: 0 auto; width: max-content; max-width: 92vw; z-index: 30; display: none;
@@ -322,7 +326,7 @@ body.in-form #syncbar { display: none; }
 .cam.busy { pointer-events: none; opacity: .6; }
 .cam.busy::after { content: ''; position: absolute; inset: 10px; border-radius: 50%; border: 2.5px solid var(--gold); border-top-color: transparent; animation: spin .7s linear infinite; }
 .iact { flex-wrap: wrap; }
-.flaglink { font-size: 14px; color: var(--muted); padding: 8px 0; margin-inline-end: auto; }
+.flaglink { font-size: 14px; color: var(--muted); padding: 8px 0; min-height: 44px; margin-inline-end: auto; }
 button.flagline { flex: 1 1 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 0; text-align: right; font: inherit; color: inherit; font-size: 15px; }
 
 /* ---------- שלב 3: בדיקת מנות וספריית מנות ---------- */
@@ -499,7 +503,7 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 .lchart { width: 100%; height: auto; display: block; }
 .lchart .grid { stroke: var(--line); stroke-width: 1; }
 .lchart .thr { stroke: var(--ok); stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
-.lchart .ax { fill: var(--faint); font-size: 11px; font-family: var(--font); }
+.lchart .ax { fill: var(--faint); font-size: 12px; font-family: var(--font); }
 .lchart .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .lchart .ln.s1, .lchart .dot.s1 { stroke: var(--s1); } .lchart .dot.s1 { fill: var(--s1); }
 .lchart .ln.s2, .lchart .dot.s2 { stroke: var(--s2); } .lchart .dot.s2 { fill: var(--s2); }
@@ -672,10 +676,10 @@ td .dl { display: block; font-size: 12px; margin-top: 2px; }
 .it.cmp .il { margin: 0; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 15px; line-height: 1.3; }
 .it.cmp .il .lim { font-size: 12.5px; font-weight: 600; }
 .it.cmp .csegs { display: flex; gap: 4px; }
-.it.cmp .seg { min-height: 44px; width: 42px; padding: 0; font-size: 18px; border-radius: 9px; }
+.it.cmp .seg { min-height: 44px; width: 44px; padding: 0; font-size: 18px; border-radius: 9px; }
 .it.cmp .seg.na { font-size: 18px; }
 .it.cmp .ctemp .tin { width: 64px; height: 44px; font-size: 17px; padding: 0 4px; }
-.it.cmp .cam { width: 38px; height: 44px; font-size: 17px; }
+.it.cmp .cam { width: 44px; height: 44px; font-size: 17px; }
 .it.cmp .iact { margin-top: 6px; }
 .it.cmp .link { margin-top: 0; }
 .lsub { margin: -8px 0 14px; }
