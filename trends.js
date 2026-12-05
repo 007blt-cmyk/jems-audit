@@ -11,7 +11,8 @@
   function dm(t) { var d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
   function avg(a) { return a.length ? r1(a.reduce(function (p, q) { return p + q; }, 0) / a.length) : null; }
   function money(v) { return v == null || v === '' ? '' : '₪' + Number(v).toLocaleString('he-IL'); }
-  function canSeeAll() { return J.isAdmin() || J.has('exec_viewer'); }
+  // network manager sees every branch, but no mystery (visibleTypes)
+  function canSeeAll() { return J.isAdmin() || J.has('exec_viewer') || J.has('network_manager'); }
   var HEB_MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 
   // ---------- scores: each type keeps its own scale ----------
@@ -49,9 +50,9 @@
     return rec.r === 'ok' || rec.r === 'bad' ? rec.r : null;
   }
   function visibleTypes() {
-    if (canSeeAll() || J.has('auditor')) return ['full', 'quick', 'tasting', 'mystery'];
+    if (J.isAdmin() || J.has('exec_viewer') || J.has('auditor')) return ['full', 'quick', 'tasting', 'mystery'];
     var t = [];
-    if (J.has('branch_manager')) t.push('full', 'quick', 'tasting');
+    if (J.has('branch_manager') || J.has('network_manager')) t.push('full', 'quick', 'tasting');
     if (J.has('mystery_internal')) t.push('mystery');
     return t;
   }

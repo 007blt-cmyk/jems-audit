@@ -10,13 +10,14 @@
 
   var ROLES = [
     { id: 'super_admin', n: 'מנהל-על', d: 'הכל, כולל הגדרות ומשתמשים' },
+    { id: 'network_manager', n: 'מנהל רשת', d: 'כל הסניפים: רואה ומבצע ביקורת מלאה, בזק ומנות. בלי לקוח סמוי ובלי הגדרות' },
     { id: 'exec_viewer', n: 'צופה הנהלה', d: 'רואה את כל הסניפים, הדוחות והמגמות' },
     { id: 'auditor', n: 'מבקר', d: 'כל סוגי הביקורת בסניפים שלו' },
     { id: 'branch_manager', n: 'מנהל סניף', d: 'מלאה, בזק ומנות בסניף שלו. בלי לקוח סמוי' },
     { id: 'mystery_internal', n: 'לקוח סמוי פנימי', d: 'רק לקוח סמוי, ורואה רק מה שהוא מילא' }
   ];
   function roleName(r) { var x = ROLES.find(function (y) { return y.id === r; }); return x ? x.n : r; }
-  function seesAll(roles) { return roles.indexOf('super_admin') >= 0 || roles.indexOf('exec_viewer') >= 0; }
+  function seesAll(roles) { return roles.indexOf('super_admin') >= 0 || roles.indexOf('exec_viewer') >= 0 || roles.indexOf('network_manager') >= 0; }
 
   function back(to) { return '<button class="icon-btn" id="sBack" aria-label="חזרה">→</button>'; }
   function head(title, sub, extra) {
@@ -169,7 +170,7 @@
   function bindPicker(st) {
     function hint() {
       var x = $('pHint'); if (!x) return;
-      x.textContent = seesAll(st.roles) ? 'מנהל-על וצופה הנהלה רואים את כל הסניפים בכל מקרה.' : !st.bids.length ? 'בלי סניף הוא לא יראה כלום. בחרו לפחות סניף אחד.' : '';
+      x.textContent = seesAll(st.roles) ? 'מנהל-על, מנהל רשת וצופה הנהלה רואים את כל הסניפים בכל מקרה.' : !st.bids.length ? 'בלי סניף הוא לא יראה כלום. בחרו לפחות סניף אחד.' : '';
     }
     document.querySelectorAll('#pRoles [data-role]').forEach(function (b) {
       b.onclick = function () {

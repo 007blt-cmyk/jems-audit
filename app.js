@@ -14,7 +14,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
 
   var ROLE_NAMES = {
     super_admin: 'מנהל-על', exec_viewer: 'צופה הנהלה', auditor: 'מבקר',
-    branch_manager: 'מנהל סניף', mystery_internal: 'לקוח סמוי'
+    branch_manager: 'מנהל סניף', mystery_internal: 'לקוח סמוי', network_manager: 'מנהל רשת'
   };
   var TYPE_NAMES = { full: 'ביקורת מלאה', quick: 'ביקורת בזק', tasting: 'בדיקת מנות', mystery: 'לקוח סמוי' };
   var TYPES = [
@@ -313,7 +313,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   function allowedTypes() {
     if (isAdmin() || has('auditor')) return ['full', 'quick', 'tasting', 'mystery'];
     var t = [];
-    if (has('branch_manager')) t.push('full', 'quick', 'tasting');
+    if (has('branch_manager') || has('network_manager')) t.push('full', 'quick', 'tasting');
     if (has('mystery_internal')) t.push('mystery');
     return t;
   }
