@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JEM'S Check · מדריך לסניפים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool, warm and direct, for shift managers on their feet
+   IDEA a laminated bar card from a JEM'S brewery: amber on deep brown, one fact per line
+   PICTURE the real app on a phone: the scrolling audit form with its chips, rows and score
+   COLOUR malt brown ground, foam cream ink, amber/gold accent, green for ok, red for not ok
+   TYPE Heebo 900 for titles, Heebo 400/500 for text
+   LAYOUT phone: title, picture, switch, sections in one column. laptop: title and why beside the phone */
+:root{color-scheme:light dark;--bg:light-dark(#f8f3ea,#16120d);--bg2:light-dark(#efe5d4,#1f1912);--card:light-dark(#fff,#241e16);--line:light-dark(#e3d5bf,#3a3024);--ink:light-dark(#24190d,#f5ecdd);--mut:light-dark(#6e5b42,#b9aa91);--gold:light-dark(#9c6a12,#e0b45c);--amb:light-dark(#c7660f,#f0922f);--ok:light-dark(#1e7f45,#6fcf8e);--bad:light-dark(#c0392b,#ff7a6b);--band:light-dark(#2a1e12,#0f0c08);--bandink:#f5ecdd}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,"Assistant",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0 0 12px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+.band{padding-block:clamp(28px,5vw,60px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:var(--bandink);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:clamp(26px,5vw,56px)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.brand img{width:48px;height:48px}
+.brand b{font-size:20px;font-weight:800;direction:ltr}
+.hero h1{font-size:clamp(34px,6vw,52px);margin-bottom:14px}
+.hero h1 span{color:#e0b45c}
+.hero .lead{font-size:clamp(17px,2.2vw,20px);color:#e6d9c3;max-width:30em}
+.switch{display:inline-flex;background:#2e2418;border-radius:14px;padding:5px;gap:4px;margin-top:22px}
+.switch a{display:block;padding:11px 18px;border-radius:10px;color:#e6d9c3;text-decoration:none;font-weight:700;font-size:16px;min-height:44px}
+.switch a[aria-current=true]{background:#e0b45c;color:#1a1209}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:26px}.phone{margin-inline:auto}}
+.phone{width:min(330px,100%);background:#16120d;border:10px solid #050403;border-radius:38px;box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 1px #3a3024;overflow:hidden;color:#f5ecdd;font-size:14px;position:relative}
+.ph-top{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
+.ph-top img{width:26px;height:26px}
+.ph-top b{font-weight:800;direction:ltr;flex:1;text-align:right}
+.ph-top i{font-style:normal;font-size:12px;color:#b3a48c}
+.ph-prog{height:5px;margin:0 14px 8px;border-radius:9px;background:#2e261c;overflow:hidden}
+.ph-prog i{display:block;width:58%;height:100%;background:linear-gradient(90deg,#e0b45c,#f0922f)}
+.chips{display:flex;gap:6px;padding:4px 14px 10px;overflow:hidden}
+.chip{flex:none;border:1.5px solid #3a3024;border-radius:10px;padding:5px 9px;font-weight:600;font-size:13px;background:#241e16;white-space:nowrap}
+.chip small{color:#b3a48c;font-weight:700;margin-inline-start:4px}
+.chip.ok small{color:#6fcf8e}.chip.on{border-color:#e0b45c;background:#3a2e1b}.chip.skip{border-color:#ff7a6b}.chip.skip small{color:#ff7a6b}
+.dh{display:flex;align-items:center;gap:8px;padding:9px 14px;border-block:1px solid #3a3024;background:#16120d}
+.dh h4{margin:0;font-size:16px;flex:1}
+.allok{border:1px solid #3d6b4c;color:#9fe0b5;background:#1d2a20;border-radius:9px;padding:5px 9px;font-size:12px;font-weight:700}
+.score{background:#1f3a28;color:#6fcf8e;border-radius:8px;padding:3px 8px;font-weight:800}
+.rows{padding:8px 10px 14px;display:grid;gap:7px}
+.row{display:flex;align-items:center;gap:6px;background:#241e16;border:1px solid #3a3024;border-radius:12px;padding:8px}
+.row span{flex:1;font-size:13px;line-height:1.3}
+.row small{display:block;color:#b3a48c;font-size:11px}
+.sg{width:34px;height:34px;border-radius:9px;border:1px solid #3a3024;display:grid;place-items:center;font-size:15px;color:#b3a48c;background:#1d1812}
+.sg.ok{background:#1f3a28;border-color:#2f6b45;color:#6fcf8e}.sg.bad{background:#40201b;border-color:#7a3329;color:#ff7a6b}
+.sg{position:relative}.sg sup{position:absolute;top:-6px;left:-6px;min-width:17px;height:17px;border-radius:9px;background:#e0b45c;color:#1a1209;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
+.tin{width:46px;height:34px;border-radius:9px;border:1px solid #3a3024;background:#1d1812;display:grid;place-items:center;font-weight:700}
+.flag{font-size:12px;color:#e0b45c;padding:0 6px 2px}
+.ph-note{font-size:12px;color:#8f806a;text-align:center;padding:0 0 12px}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand"><img src="icons/sun-light-ink.png" alt=""><b>JEM'S Check</b></div>
+      <h1 id="heroTitle">מדריך לסניפים <span dir="ltr">JEM'S Check</span></h1>
+      <p class="lead" id="heroLead">למנהלי סניפים וזכיינים: למה המערכת קיימת, מה היא נותנת לכם, ואיך עושים ביקורת מההתחלה ועד השליחה לקבוצה.</p>
+      <nav class="switch" aria-label="גרסת המדריך">
+        <a href="#full" id="swFull">מדריך מלא</a>
+        <a href="#short" id="swShort">דף אחד</a>
+      </nav>
+    </div>
+    <div class="phone" aria-label="כך נראה טופס הביקורת בטלפון">
+      <div class="ph-top"><img src="icons/sun-light-ink.png" alt=""><b>JEM'S Check</b><i>ביקורת מלאה · פתח תקווה</i></div>
+      <div class="ph-prog"><i></i></div>
+      <div class="chips"><div class="chip ok">🍺 בר<small>✓</small></div><div class="chip skip">🧹 חזית<small>⚠️ 2</small></div><div class="chip on">👨‍🍳 מטבח<small>3/6</small></div><div class="chip">🚻 שירותים<small>0/5</small></div></div>
+      <div class="dh"><h4>👨‍🍳 מטבח</h4><span class="allok">✓ הכל תקין</span><span class="score">8.6</span></div>
+      <div class="rows">
+        <div class="row"><span>מקרר ירקות<small>עד 4°</small></span><div class="tin">3.5</div><div class="sg">—</div><div class="sg">📷</div></div>
+        <div class="row"><span>רצפה נקייה ויבשה</span><div class="sg ok">✓</div><div class="sg">✗</div><div class="sg">—</div><div class="sg">📷</div></div>
+        <div class="row"><span>פחים סגורים</span><div class="sg">✓</div><div class="sg bad">✗</div><div class="sg">—</div><div class="sg">📷<sup>1</sup></div></div>
+        <div class="flag">🚩 הוסיפו דגל · לא חובה</div>
+        <div class="row"><span>ידיים נשטפות לפני עבודה</span><div class="sg">✓</div><div class="sg">✗</div><div class="sg">—</div><div class="sg">📷</div></div>
+      </div>
+      <div class="ph-note">המחשה של מסך הביקורת</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.why{background:var(--bg2)}
+.why .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:start}
+.why h2{font-size:clamp(28px,4vw,40px)}
+.why .k{color:var(--gold);font-weight:800;font-size:15px;margin-bottom:8px}
+.pains{display:grid;gap:12px}
+.pain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pain div{padding:14px 16px}
+.pain div:first-child{color:var(--mut);border-inline-end:1px dashed var(--line)}
+.pain div:last-child{font-weight:600}
+.pain b{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.pain div:first-child b{color:var(--bad)}.pain div:last-child b{color:var(--ok)}
+@media(max-width:760px){.why .wrap{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:420px){.pain{grid-template-columns:minmax(0,1fr)}.pain div:first-child{border-inline-end:0;border-bottom:1px dashed var(--line)}}
+</style>
+<section class="band why" id="why">
+  <div class="wrap">
+    <div>
+      <div class="k">למה הקמנו את המערכת</div>
+      <h2>ביקורת שנגמרת בתיקון, ולא רק בהודעה</h2>
+      <p style="margin-top:14px;color:var(--mut)">ביקור בסניף שווה רק כמו מה שקורה אחריו. JEM'S Check היא כלי עבודה שלכם: בודקים את הסניף לפי אותה רשימה בכל פעם, רואים מה תקין ומה לא, ושולחים לצוות מה לתקן.</p>
+    </div>
+    <div class="pains">
+      <div class="pain"><div><b>עד היום</b>סיכום בוואטסאפ שנבלע בין ההודעות</div><div><b>מעכשיו</b>דוח שמור, עם היסטוריה לכל סניף</div></div>
+      <div class="pain"><div><b>עד היום</b>ציון לפי תחושה, שקשה להשוות</div><div><b>מעכשיו</b>ציון שמחושב מהסימונים, זהה בכל הסניפים</div></div>
+      <div class="pain"><div><b>עד היום</b>ליקוי שנאמר ונשכח</div><div><b>מעכשיו</b>ליקוי עם מה לתקן ומי אחראי, שנבדק שוב בביקורת הבאה</div></div>
+      <div class="pain"><div><b>עד היום</b>כשל בבטיחות מזון מתחבא בממוצע</div><div><b>מעכשיו</b>סעיף קריטי שנכשל מוריד את המחלקה ל-5.9 לכל היותר</div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.view[hidden]{display:none}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:14px max(18px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);min-height:42px;display:flex;align-items:center}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5;justify-content:center}}
+.sec{padding-block:clamp(30px,5vw,54px);border-bottom:1px solid var(--line)}
+.sec h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:8px}
+.sec .sub{color:var(--mut);margin-bottom:20px;max-width:40em}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:12px;background:var(--gold);color:light-dark(#fff,#1a1209);display:grid;place-items:center;font-weight:900;font-size:20px}
+.steps b{display:block;font-size:18px;line-height:1.3;margin-bottom:2px}
+.steps p{margin:0;color:var(--mut)}
+.ui{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:0 7px;font-weight:700;color:var(--ink);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.box h3{font-size:20px;margin-bottom:8px}
+.box ol,.box ul{margin:0;padding-inline-start:20px}
+.box li{margin-bottom:6px}
+.box.ref{grid-column:1/-1;border-color:var(--amb);background:color-mix(in srgb,var(--amb) 9%,var(--card))}
+</style>
+<main>
+<div class="view" id="vFull">
+  <nav class="toc" aria-label="פרקים">
+    <a href="#s-install">כניסה והתקנה</a><a href="#s-types">סוגי ביקורת</a><a href="#s-audit">ביקורת צעד אחר צעד</a><a href="#s-score">איך מחושב הציון</a><a href="#s-after">אחרי הביקורת</a><a href="#s-tips">כדאי לדעת</a>
+  </nav>
+  <div class="wrap">
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:start;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:700}
+td:first-child{font-weight:800;white-space:nowrap}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td:first-child{font-size:17px}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-weight:600}}
+</style>
+
+    <section class="sec" id="s-install">
+      <h2>כניסה ראשונה והתקנה</h2>
+      <p class="sub">אין סיסמה. נכנסים עם קוד שמגיע למייל, והכניסה נשמרת בטלפון.</p>
+      <ol class="steps">
+        <li><div><b>פותחים את הקישור</b><p>הקישור מגיע בוואטסאפ ממי שהזמין אתכם.</p></div></li>
+        <li><div><b>כותבים את המייל ולוחצים <span class="ui">שלחו לי קוד</span></b><p>אותו מייל שאיתו הוזמנתם.</p></div></li>
+        <li><div><b>מקלידים את הקוד בן 8 הספרות</b><p>לא הגיע תוך דקה? בדקו בקידומי מכירות ובספאם.</p></div></li>
+        <li><div><b>מוסיפים למסך הבית</b><p>מעכשיו המערכת נפתחת כמו אפליקציה, בלחיצה אחת.</p></div></li>
+      </ol>
+      <div class="two" style="margin-top:14px">
+        <div class="box"><h3>באייפון</h3><ol><li>פותחים את הקישור ב-Safari</li><li>לוחצים על כפתור השיתוף, הריבוע עם החץ</li><li>בוחרים <span class="ui">הוספה למסך הבית</span></li></ol></div>
+        <div class="box"><h3>באנדרואיד</h3><ol><li>פותחים את הקישור ב-Chrome</li><li>לוחצים על שלוש הנקודות למעלה</li><li>בוחרים <span class="ui">הוספה למסך הבית</span> או <span class="ui">התקנת אפליקציה</span></li></ol></div>
+      </div>
+    </section>
+
+<style>
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.type{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.type h3{font-size:20px}
+.type .t{color:var(--gold);font-weight:800;font-size:14px;margin:4px 0 8px}
+.type p{margin:0;color:var(--mut)}
+</style>
+    <section class="sec" id="s-types">
+      <h2>שלושה סוגי ביקורת</h2>
+      <p class="sub">לוחצים <span class="ui">＋</span> בסרגל התחתון, או <span class="ui">▶️ התחילו ביקורת</span> במסך הבית, ובוחרים סוג.</p>
+      <div class="types">
+        <div class="type"><h3>ביקורת מלאה</h3><div class="t">כ-30 דקות</div><p>כל המחלקות וכל הסעיפים, כולל הבדיקה החודשית. נותנת את התמונה המלאה של הסניף.</p></div>
+        <div class="type"><h3>ביקורת בזק</h3><div class="t">כ-10 דקות</div><p>רק הסעיפים החשובים. מתאימה לביקור קצר או לבדיקה באמצע משמרת.</p></div>
+        <div class="type"><h3>בדיקת מנות</h3><div class="t">8 קריטריונים לכל מנה</div><p>טעם, טמפרטורת הגשה, כלי הגשה, נראות, גודל, התאמה למתכון, ניקיון שולי הצלחת וזמן הגעה, כל אחד מ-1 עד 5. ציון נפרד מציון הסניף.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="s-audit">
+      <h2>ביקורת, צעד אחר צעד</h2>
+      <p class="sub">הדוגמה היא ביקורת מלאה. ביקורת בזק עובדת אותו דבר, עם פחות סעיפים.</p>
+      <ol class="steps">
+        <li><div><b>מתחילים</b><p>לוחצים <span class="ui">▶️ התחילו ביקורת</span> ובוחרים סוג. הסניף נבחר לבד, והמשמרת נקבעת לפי השעה. כותבים את שם מנהל המשמרת, והמערכת תזכור אותו לפעם הבאה.</p></div></li>
+        <li><div><b>עוברים על הליקויים הפתוחים</b><p>אם נשארו ליקויים מביקורת קודמת, הם מופיעים ראשונים. מסמנים לכל אחד <span class="ui">עדיין פתוח</span> או <span class="ui">טופל</span>.</p></div></li>
+        <li><div><b>גוללים ומסמנים</b><p>כל המחלקות ברשימה אחת. לכל סעיף שלושה כפתורים: <span class="ui">✓</span> תקין, <span class="ui">✗</span> לא תקין, <span class="ui">—</span> לא רלוונטי. בסעיף טמפרטורה מקלידים את המספר שנמדד. לחיצה נוספת על אותו כפתור מבטלת.</p></div></li>
+        <li><div><b>מחלקה תקינה? לחיצה אחת</b><p><span class="ui">✓ הכל תקין</span> ליד שם המחלקה מסמן את כל מה שעוד לא סומן. לחיצה נוספת מבטלת.</p></div></li>
+        <li><div><b>משהו לא תקין</b><p>מופיע קישור <span class="ui">🚩 הוסיפו דגל · לא חובה</span>. בדגל כותבים מה לתקן ומי אחראי, ובוחרים <span class="ui">טופל במקום</span> או <span class="ui">העבר לארוך טווח</span>.</p></div></li>
+        <li><div><b>מצלמים</b><p>לוחצים <span class="ui">📷</span> בשורה ובוחרים <span class="ui">צילום עכשיו</span> או <span class="ui">בחירה מהגלריה</span>. המספר על המצלמה אומר כמה תמונות יש בסעיף.</p></div></li>
+        <li><div><b>שמים לב לפס העליון</b><p>הפס מראה באיזו מחלקה אתם, ולחיצה עליו קופצת למחלקה. מחלקה שדילגתם בה על סעיפים מסומנת באדום, עם מספר הסעיפים החסרים.</p></div></li>
+        <li><div><b>מסיימים</b><p>בסוף הרשימה לוחצים <span class="ui">סיום הביקורת</span>. אם נשארו סעיפים, המערכת תגיד כמה. אפשר לחזור להשלים, או לבחור <span class="ui">סגירה בלי להשלים</span> ולכתוב סיבה.</p></div></li>
+      </ol>
+    </section>
+
+<style>
+.scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.scale div{border-radius:14px;padding:14px;color:#fff;font-weight:800}
+.scale small{display:block;font-weight:500;opacity:.9}
+.g{background:#2f8a4f}.y{background:#b68412}.r{background:#b8402f}
+.facts{display:grid;gap:10px}
+.facts div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.facts b{font-size:22px;font-weight:900;color:var(--gold);white-space:nowrap}
+</style>
+    <section class="sec" id="s-score">
+      <h2>איך מחושב הציון</h2>
+      <p class="sub">לא צריך לחשב כלום. המערכת מחשבת לבד, והציון מופיע ליד כל מחלקה ובראש הדוח.</p>
+      <div class="scale"><div class="g">8 ומעלה<small>ירוק, תקין</small></div><div class="y">6 עד 7.9<small>צהוב, לשיפור</small></div><div class="r">מתחת ל-6<small>אדום, דורש טיפול</small></div></div>
+      <div class="facts">
+        <div><b>1–10</b><span>ציון כל מחלקה נקבע לפי אחוז הסעיפים התקינים בה. כל הסעיפים תקינים נותן 10.</span></div>
+        <div><b>5.9</b><span>סעיף קריטי שנכשל, למשל טמפרטורה במקרר, מגביל את המחלקה ל-5.9, גם אם כל השאר תקין.</span></div>
+        <div><b>50%</b><span>מחלקה שנבדקה בפחות מחצי מהסעיפים לא נכנסת לציון. ביקורת שנבדקה בפחות מחצי מסומנת "לא מייצגת" ולא נכנסת לממוצעים.</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="s-after">
+      <h2>אחרי הביקורת</h2>
+      <p class="sub">הדוח נפתח מיד בסיום, ונשמר בהיסטוריה.</p>
+      <div class="two">
+        <div class="box"><h3>שליחה לקבוצה</h3><p>לוחצים <span class="ui">📤 שלחו לקבוצה בוואטסאפ</span>. הסיכום מוכן, עם הציון, מה לא תקין ומה לתקן. בוחרים את הקבוצה ושולחים.</p><p style="margin:0">מתחת, ב<span class="ui">אפשרויות נוספות</span>: סיכום במייל, דוח מלא להדפסה, כרטיס תמונה, עריכה ומחיקה.</p></div>
+        <div class="box"><h3>היסטוריה וליקויים</h3><p><span class="ui">היסטוריה</span> בסרגל התחתון מציגה את כל הביקורות, עם חיפוש וסינון.</p><p style="margin:0">ליקויים ארוכי טווח מופיעים בבית עד שמסמנים <span class="ui">✓ טופל</span>, אפשר עם תמונה של התיקון. הם גם עולים שוב בתחילת הביקורת הבאה.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="s-tips" style="border-bottom:0">
+      <h2>כדאי לדעת</h2>
+        <div class="box ref" style="margin-bottom:14px"><h3>נתוני הייחוס עוד בדיוק</h3><p style="margin:0">מחירי המנות, ספי הטמפרטורה במקררים ובמקפיאים, ושאר הנתונים שמובנים במערכת הם לייחוס בלבד, ועדיין מדייקים אותם. ראיתם נתון שלא תואם את הסניף? בדקו מול המציאות ועדכנו את תומר במשוב.</p></div>
+      <div class="two">
+        <div class="box"><h3>אין קליטה?</h3><p style="margin:0">ממשיכים כרגיל. הכל נשמר בטלפון, כולל התמונות, ועולה לבד כשהקליטה חוזרת. למעלה כתוב "נשמר בטלפון".</p></div>
+        <div class="box"><h3>יצאתם באמצע?</h3><p style="margin:0">הביקורת נשמרת כטיוטה. בבית מופיע <span class="ui">▶️ המשיכו את הביקורת</span>, וממשיכים מאותה מחלקה.</p></div>
+        <div class="box"><h3>טעיתם בביקורת שנשמרה?</h3><p style="margin:0">אפשר לערוך או למחוק עד 24 שעות מהסיום, מתוך הדוח. אחרי זה רק מנהל המערכת.</p></div>
+        <div class="box"><h3>לא הסתיים בפעם הקודמת?</h3><p style="margin:0">בפתיחת ביקורת מלאה או בזק, המערכת מציעה <span class="ui">⏮️ להתחיל ממה שלא נבדק בפעם הקודמת</span>.</p></div>
+        <div class="box"><h3>כפתור חזרה</h3><p style="margin:0">כפתור החזרה של הטלפון חוזר למסך הקודם. החץ <span class="ui">→</span> למעלה עושה אותו דבר.</p></div>
+        <div class="box"><h3>משהו לא עובד?</h3><p style="margin:0">לוחצים על השם שלכם למעלה, ואז <span class="ui">💬 משוב לתומר</span>. אפשר לצרף צילום מסך.</p></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+.one{padding-block:clamp(24px,4vw,44px)}
+.card{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px light-dark(rgba(80,55,20,.12),rgba(0,0,0,.4))}
+.card section{padding:20px 22px;border-bottom:1px dashed var(--line)}
+.card section:last-child{border-bottom:0}
+.card h2{font-size:24px;margin-bottom:10px}
+.card .why1{background:var(--band);color:var(--bandink)}
+.card .why1 p{color:#e6d9c3;margin:0}
+.mini{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:m}
+.mini li{counter-increment:m;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.mini li::before{content:counter(m);width:32px;height:32px;border-radius:9px;background:var(--gold);color:light-dark(#fff,#1a1209);display:grid;place-items:center;font-weight:900}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{padding-inline-start:26px;position:relative}
+.chk li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--ok);font-weight:900}
+</style>
+<div class="view" id="vShort" hidden>
+  <div class="wrap one">
+    <article class="card">
+      <section class="why1"><h2>למה <span dir="ltr">JEM'S Check</span></h2><p>כדי שכל ביקור בסניף ייגמר בתיקון ולא רק בהודעה: אותה בדיקה בכל הסניפים, ציון שמחושב מהסימונים, וכל ליקוי עם מי שאחראי עליו.</p></section>
+      <section><h2>נכנסים פעם אחת</h2><ol class="mini"><li><span>פותחים את הקישור מהוואטסאפ</span></li><li><span>כותבים את המייל ומקלידים את הקוד בן 8 הספרות. אין סיסמה</span></li><li><span>מוסיפים למסך הבית: באייפון בשיתוף, באנדרואיד בשלוש הנקודות</span></li></ol></section>
+      <section><h2>עושים ביקורת</h2><ol class="mini"><li><span>לוחצים <span class="ui">▶️ התחילו ביקורת</span> ובוחרים סוג</span></li><li><span>גוללים ומסמנים לכל סעיף <span class="ui">✓</span> <span class="ui">✗</span> או <span class="ui">—</span>. מחלקה תקינה: <span class="ui">✓ הכל תקין</span></span></li><li><span>משהו לא תקין? מצלמים ב-<span class="ui">📷</span>, ואם צריך מוסיפים דגל עם מה לתקן ומי אחראי</span></li><li><span>בסוף הרשימה: <span class="ui">סיום הביקורת</span></span></li><li><span>שולחים: <span class="ui">📤 שלחו לקבוצה בוואטסאפ</span></span></li></ol></section>
+      <section><h2>ארבעה דברים לזכור</h2><ul class="chk"><li>אין קליטה? ממשיכים. הכל עולה לבד כשהיא חוזרת</li><li>יצאתם באמצע? בבית יש <span class="ui">▶️ המשיכו את הביקורת</span></li><li>ירוק 8 ומעלה, צהוב 6 ומעלה. סעיף קריטי שנכשל מגביל את המחלקה ל-5.9</li><li>מחירים, ספי טמפרטורה ושאר הנתונים במערכת הם לייחוס בלבד ועדיין מדייקים אותם. נתון לא תואם? עדכנו את תומר</li></ul></section>
+      <section><h2>צריכים עזרה?</h2><p style="margin:0">לוחצים על השם שלכם למעלה, ואז <span class="ui">💬 משוב לתומר</span>. <a href="#full" style="color:var(--gold);font-weight:700">למדריך המלא</a></p></section>
+    </article>
+  </div>
+</div>
+</main>
+
+<style>
+footer{background:var(--band);color:#b9aa91;text-align:center;padding:22px 18px;font-size:14px}
+footer b{color:#f5ecdd;direction:ltr;display:inline-block}
+footer .sig{color:#e0b45c;font-weight:800;font-size:17px;margin-bottom:4px}
+.signed{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-weight:800;color:var(--gold)}
+</style>
+<footer><div style="margin-bottom:10px"><a href="./" style="color:#e0b45c;font-weight:700">לכניסה ל-<span dir="ltr">JEM'S Check</span></a></div><div class="sig">תומר בר-לוי · סמנכ"ל תפעול</div><b>JEM'S Check</b> · מערכת הביקורת של JEM'S Beer Factory</footer>
+
+<script>
+{
+  const full = document.getElementById('vFull'), short = document.getElementById('vShort');
+  const swF = document.getElementById('swFull'), swS = document.getElementById('swShort');
+  const title = document.getElementById('heroTitle'), lead = document.getElementById('heroLead');
+  const T = {
+    full: ['מדריך לסניפים <span dir="ltr">JEM\'S Check</span>', 'למנהלי סניפים וזכיינים: למה המערכת קיימת, מה היא נותנת לכם, ואיך עושים ביקורת מההתחלה ועד השליחה לקבוצה.'],
+    short: ['<span dir="ltr">JEM\'S Check</span> בדף אחד', 'הגרסה הקצרה: למה, איך נכנסים, ואיך עושים ביקורת בחמישה צעדים.']
+  };
+  const show = () => {
+    const h = location.hash.slice(1);
+    const isShort = h === 'short';
+    const inFull = !isShort && (h === '' || h === 'full' || !!document.getElementById(h) && full.contains(document.getElementById(h)));
+    const mode = isShort ? 'short' : 'full';
+    short.hidden = mode !== 'short'; full.hidden = mode !== 'full';
+    document.getElementById('why').hidden = mode === 'short';
+    swF.setAttribute('aria-current', mode === 'full'); swS.setAttribute('aria-current', mode === 'short');
+    title.innerHTML = T[mode][0]; lead.textContent = T[mode][1];
+    if ((h === 'full' || h === 'short') && window.scrollY > 300) window.scrollTo({ top: 0 });
+    return inFull;
+  };
+  window.addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>

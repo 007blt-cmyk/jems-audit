@@ -276,6 +276,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
       '<button class="btn btn-primary" id="saveName">שמרו שם</button></div>') +
       (state.roles.length ? '<h3 class="sec">כלים</h3><div class="menu"><button class="btn" id="libBtn">🍽️ ספריית מנות</button>' +
         (isAdmin() ? '<button class="btn" id="mlBtn">🕵️ קישורי לקוח סמוי</button><button class="btn" id="setRow">⚙️ הגדרות</button>' : '') +
+        '<a class="btn" href="' + (isAdmin() || has('network_manager') || has('exec_viewer') ? 'guide-hq.html' : 'guide.html') + '">📖 מדריך למשתמשים</a>' +
         '<button class="btn" id="fbBtn">💬 משוב לתומר</button></div>' : '') +
       '<h3 class="sec">כללי</h3><div class="menu">' +
       '<button class="btn" id="themeRow">' + (theme() === 'light' ? '🌙 מעבר למצב לילה' : '☀️ מעבר למצב יום') + '</button>' +
