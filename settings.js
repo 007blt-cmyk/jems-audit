@@ -243,8 +243,14 @@
     return "שלום! הוזמנתם ל-JEM'S Check, מערכת הביקורת של JEM'S, בתפקיד " + role + '.\n' +
       'נכנסים כאן: ' + SITE + '\n' +
       'מקלידים את המייל ' + v.email + ' ומקבלים קוד של ' + ((window.JEMS_CONFIG || {}).codeLength || 8) + ' ספרות. בלי סיסמה.\n' +
-      'כדאי להוסיף את האתר למסך הבית בטלפון.\n' +
+      'כדאי להוסיף למסך הבית: באייפון בכפתור השיתוף, באנדרואיד בשלוש הנקודות.\n' +
+      'מדריך קצר: ' + guideUrl(v.roles) + '\n' +
       '— ' + J.displayName();
+  }
+  // the guide that fits the role: HQ guide for network, viewers and admin; branch guide for everyone else
+  function guideUrl(roles) {
+    var hq = (roles || []).some(function (r) { return r === 'super_admin' || r === 'network_manager' || r === 'exec_viewer'; });
+    return SITE.replace(/\/?$/, '/') + (hq ? 'guide-hq.html' : 'guide.html') + '#short';
   }
   function messageSheet(v, fresh) {
     var text = inviteMsg(v);
