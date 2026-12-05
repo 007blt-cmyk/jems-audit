@@ -281,6 +281,7 @@
 
   // ---------- new audit ----------
   function openNew() {
+    if (J.needName && J.needName()) { J.askName(openNew); return; }
     var ok = J.allowedTypes();
     if (!ok.length) { J.sheet('<h3>ביקורת חדשה</h3>' + J.noRoleBox()); return; }
     var live = { full: 1, quick: 1, tasting: 1, mystery: 1 };

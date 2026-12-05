@@ -321,6 +321,25 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
 
   // ---------- boot ----------
   var booted = null;
+  // ---------- name for the reports ----------
+  // a user without a name got the email prefix in reports ("daniel"). Ask once, before the first audit.
+  function askName(then) {
+    sheet('<h3>👋 איך לקרוא לכם בדוחות?</h3><p class="muted small">השם יופיע בכל ביקורת שתעשו, ואפשר לשנות אותו אחר כך במסך "אני".</p>' +
+      '<label class="field"><span>השם שיופיע בדוחות</span><input class="input" id="askNameIn" placeholder="למשל: דניאל" autocomplete="name"></label>' +
+      '<button class="btn btn-primary" id="askNameSave">שמירה והמשך</button>');
+    var inp = document.getElementById('askNameIn'); if (inp) inp.focus();
+    document.getElementById('askNameSave').onclick = function () {
+      var v = inp.value.trim(); if (!v) { toast('כתבו שם קודם'); inp.focus(); return; }
+      var btn = this; btn.disabled = true;
+      sb.from('profiles').update({ full_name: v }).eq('id', state.me.id).then(function (r) {
+        btn.disabled = false;
+        if (r.error) { toast('השמירה לא הצליחה. נסו שוב.'); return; }
+        state.me.full_name = v; closeSheet(); toast('השם נשמר'); renderShell();
+        if (then) then();
+      }, function () { btn.disabled = false; toast('אין חיבור. נסו שוב.'); });
+    };
+  }
+  function needName() { return !!(state.me && !state.me.full_name && state.roles.length); }
   function onSession(session) {
     // guest page of an invite link: no account needed, no app shell
     // all the scripts must be loaded first: the session can arrive before the last one runs
@@ -331,7 +350,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
     if (booted === session.user.id) return;
     booted = session.user.id;
     var t = (location.hash || '').slice(1).split('/'); if (t[0]) { state.tab = t[0]; state.param = t[1] || null; }
-    loadMe(session.user).then(renderShell).catch(function () {
+    loadMe(session.user).then(function () { renderShell(); if (needName()) askName(); }).catch(function () {
       // offline: use the last profile, roles and branches saved on this phone
       var c = A().loadMeta(session.user.id);
       if (c) { state.me = c.me; state.roles = c.roles; state.branches = c.branches; state.general = c.general || {}; state.tasting = c.tasting || {}; state.mystery = c.mystery || {}; state.shortcuts = c.shortcuts || { list: [] }; renderShell(); return; }
@@ -343,7 +362,7 @@ var CODE_LEN = (window.JEMS_CONFIG && window.JEMS_CONFIG.codeLength) || 8;
   window.JEMS = {
     sb: sb, state: state, esc: esc, h: h, toast: toast, sheet: sheet, closeSheet: closeSheet, go: go, back: back,
     branchName: branchName, has: has, isAdmin: isAdmin, lean: lean, displayName: displayName, fmtDate: fmtDate,
-    emptyBox: emptyBox, noRoleBox: noRoleBox, list: list, allowedTypes: allowedTypes,
+    emptyBox: emptyBox, noRoleBox: noRoleBox, askName: askName, needName: needName, list: list, allowedTypes: allowedTypes,
     TYPE_NAMES: TYPE_NAMES, TYPES: TYPES
   };
   sb.auth.onAuthStateChange(function (_ev, session) { setTimeout(function () { onSession(session); }, 0); });
